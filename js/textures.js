@@ -107,19 +107,15 @@ export function buildTextures(renderer, size=1024, onStep){
   geo.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
   const mesh=new THREE.Mesh(geo);mesh.frustumCulled=false;scene.add(mesh);
   const gl=renderer.getContext();
-  const step=i=>{
-    const name=LAYERS[i];
-    {const m=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,uniforms:{px:{value:1/size},ps:{value:0}},
+  const mats=LAYERS.map(name=>new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,uniforms:{px:{value:1/size},ps:{value:0}},
         vertexShader:`in vec3 position;out vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0,1);}`,
         fragmentShader:`precision highp float;precision highp int;in vec2 v;out vec4 o;uniform float px;uniform int ps;${NOISE_GLSL}
         void mat(vec2 p,out vec3 alb,out float r,out float h,out float m){m=1.;${M[name]}}
         void main(){vec3 a;float r,h,m;mat(v,a,r,h,m);
         if(ps==0){o=vec4(sqrt(clamp(a,0.,1.)),clamp(r,.04,1.));return;}
-        vec3 b;float r2,hx,hy,m2;mat(v+vec2(px,0),b,r2,hx,m2);mat(v+vec2(0,px),b,r2,hy,m2);vec2 g=-vec2(hx-h,hy-h)/(px*${TILE_M[name].toFixed(3)});vec3 n=normalize(vec3(g,1.));o=vec4(n.xy*.5+.5,clamp(.5+h*90.,0.,1.),m);}`});
-      mesh.material=m;for(const pass of [0,1]){m.uniforms.ps.value=pass;renderer.setRenderTarget(pass?N:A,i);renderer.render(scene,cam);}m.dispose();
-    }
-  };
-  return {A,N,step,count:LAYERS.length,finish(){
+        vec3 b;float r2,hx,hy,m2;mat(v+vec2(px,0),b,r2,hx,m2);mat(v+vec2(0,px),b,r2,hy,m2);vec2 g=-vec2(hx-h,hy-h)/(px*${TILE_M[name].toFixed(3)});vec3 n=normalize(vec3(g,1.));o=vec4(n.xy*.5+.5,clamp(.5+h*90.,0.,1.),m);}`}));
+  const step=i=>{const m=mats[i];mesh.material=m;for(const pass of [0,1]){m.uniforms.ps.value=pass;renderer.setRenderTarget(pass?N:A,i);renderer.render(scene,cam);}m.dispose();};
+  return {A,N,mats,step,count:LAYERS.length,finish(){
     renderer.setRenderTarget(null);
     for(const rt of [A,N]){const p=renderer.properties.get(rt.texture).__webglTexture;renderer.state.bindTexture(gl.TEXTURE_2D_ARRAY,p);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);}
     renderer.state.unbindTexture();geo.dispose();

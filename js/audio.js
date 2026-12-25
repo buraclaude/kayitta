@@ -2,8 +2,8 @@
 const rnd=()=>Math.random()*2-1;
 export class Audio3{
   constructor(){this.ok=false;this.vol=.8;}
-  async start(){
-    if(this.ok){this.c.resume();return;}
+  start(){if(this.c)this.c.resume();return this.p||(this.p=this.kur());}
+  async kur(){
     const C=this.c=new (window.AudioContext||window.webkitAudioContext)();const sr=C.sampleRate;this.ok=true;
     // ana zincir: mikrofon karakteri -> sıkıştırma -> kulak çınlaması filtresi
     this.master=C.createGain();this.master.gain.value=this.vol*.8;this.duck=C.createGain();this.lp=C.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=19000;

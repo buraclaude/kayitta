@@ -10,7 +10,7 @@ export class Gfx{
   constructor(canvas,q){
     this.q=q; // kalite: {scale,tex,sun,msaa,maxH}
     const r=this.r=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:!!q.keep});
-    r.autoClear=false;r.shadowMap.autoUpdate=false;r.sortObjects=true;r.info.autoReset=false;
+    r.autoClear=false;r.debug.checkShaderErrors=!!window.HATA;r.shadowMap.autoUpdate=false;r.sortObjects=true;r.info.autoReset=false;
     this.cam=new THREE.PerspectiveCamera(78,16/9,.035,220);this.cam.rotation.order='YXZ';
     this.sStatic=new THREE.Scene();this.sSky=new THREE.Scene();this.sDyn=new THREE.Scene();this.sView=new THREE.Scene();this.sGlass=new THREE.Scene();this.sFx=new THREE.Scene();this.sDecal=new THREE.Scene();this.sShadow=new THREE.Scene();
     for(const s of [this.sStatic,this.sSky,this.sGlass,this.sDecal,this.sFx])s.matrixWorldAutoUpdate=true;
@@ -52,14 +52,19 @@ export class Gfx{
   texMat(tx,kind,skin,extra={}){return RAW(S.TEX_V(skin),S.TEX_F(kind),{...this.dynU,tA:{value:tx.tA},tB:{value:tx.tB},amb:{value:Array.from({length:6},()=>new V3(.2,.2,.2))},pk:{value:0},vm:{value:0},heat:{value:0},tints:{value:Array.from({length:3},()=>new V3(1,1,1))},...(skin?{bones:{value:new Float32Array(S.NB*16)}}:{}),...extra},{side:THREE.DoubleSide});}
   propMat(tx,dust=1){return RAW(S.PROP_V,S.PROP_F,{...this.pick(['tNoise','lmR','hasLM','gr','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg']),tA:{value:tx.tA},tB:{value:tx.tB},dust:{value:dust}},{side:THREE.DoubleSide});}
   // webp çifti -> tA (renk+pürüz), tB (normal+metal), mip zinciriyle
-  packTex(im,sh,k=1){const r=this.r,w=Math.round(im.width/k),h=Math.round(im.height/k);if(!this.pkM)this.pkM=RAW(S.FS_V,`precision highp float;precision highp int;uniform sampler2D a,y;uniform int k,m;out vec4 o;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*k;ivec2 z=textureSize(a,0);vec4 s=vec4(0.);for(int i=0;i<k*k;i++){ivec2 p=q+ivec2(i%k,i/k);if(m==0)s+=vec4(texelFetch(a,p,0).rgb,texelFetch(y,p+ivec2(0,z.y),0).r);else s+=vec4(texelFetch(y,p,0).r,texelFetch(y,p+ivec2(z.x,0),0).r,texelFetch(y,p+z,0).r,1.);}o=s/float(k*k);}`,{a:{value:null},y:{value:null},k:{value:1},m:{value:0}},{depthTest:false,depthWrite:false});
+  packTex(im,sh,k=1,ust=null){const r=this.r,w=Math.round(im.width/k),h=Math.round(im.height/k);this.pkM||=RAW(S.FS_V,`precision highp float;precision highp int;uniform sampler2D a,y;uniform int k,m;out vec4 o;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*k;ivec2 z=textureSize(a,0);vec4 s=vec4(0.);for(int i=0;i<k*k;i++){ivec2 p=q+ivec2(i%k,i/k);if(m==0)s+=vec4(texelFetch(a,p,0).rgb,texelFetch(y,p+ivec2(0,z.y),0).r);else s+=vec4(texelFetch(y,p,0).r,texelFetch(y,p+ivec2(z.x,0),0).r,texelFetch(y,p+z,0).r,1.);}o=s/float(k*k);}`,{a:{value:null},y:{value:null},k:{value:1},m:{value:0}},{depthTest:false,depthWrite:false});
     const up=b=>{const t=new THREE.Texture(b);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.NearestFilter;t.premultiplyAlpha=false;t.needsUpdate=true;return t;};const ta=up(im),ty=up(sh),u=this.pkM.uniforms;u.a.value=ta;u.y.value=ty;u.k.value=k;const out=[];
-    for(const m of [0,1]){const t=new THREE.WebGLRenderTarget(w,h,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:8});u.m.value=m;this.fs(this.pkM,t);out.push(t);}
-    r.setRenderTarget(null);ta.dispose();ty.dispose();return {tA:out[0].texture,tB:out[1].texture,dispose(){out[0].dispose();out[1].dispose();}};}
+    for(const m of [0,1]){let t=ust&&ust.rt[m];if(t)t.setSize(w,h);else t=new THREE.WebGLRenderTarget(w,h,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:8});u.m.value=m;this.fs(this.pkM,t);out.push(t);}
+    r.setRenderTarget(null);ta.dispose();ty.dispose();return ust||{rt:out,tA:out[0].texture,tB:out[1].texture,dispose(){out[0].dispose();out[1].dispose();}};}
   depthMat(bones){return RAW(S.DEPTH_V(true),S.DEPTH_F,{bones},{side:THREE.DoubleSide});}
   fs(m,rt){this.fsM.material=m;this.r.setRenderTarget(rt);this.r.render(this.fsS,this.fsC);}
+  // Gölgelendiricileri aynı anda derletir; yoksa ilk karede tek tek beklenir ve ekran saniyelerce donar.
+  async derle(ms){const son=[];for(let i=0;i<ms.length;i+=4){const s=new THREE.Scene();for(const m of ms.slice(i,i+4)){const k=new THREE.Mesh(this.tri,m);k.frustumCulled=false;s.add(k);}son.push(this.r.compileAsync(s,this.fsC));await new Promise(r=>setTimeout(r));}await Promise.all(son);}
+  derleSahneler(){return Promise.all([this.sFx,this.sDecal,this.sView,this.sDyn].map(s=>this.r.compileAsync(s,this.cam)));}
   async init(progress){
-    const T=buildTextures(this.r,this.q.tex);for(let i=0;i<T.count;i++){T.step(i);if(progress){progress(i/T.count);await new Promise(r=>setTimeout(r));}}T.finish();
+    const T=buildTextures(this.r,this.q.tex),bos={tA:null,tB:null};this.ornek=[this.propMat(bos),this.texMat(bos,0,false),this.texMat(bos,1,true),this.texMat(bos,2,true),this.dynMat(false),this.depthMat({value:new Float32Array(S.NB*16)})];
+    this.derleme=this.derle([this.mStatic,this.mDepth,this.skyMesh.material,this.mGlass,...this.ornek,...Object.values(this.P)]);await this.derle(T.mats);
+    let t0=performance.now();for(let i=0;i<T.count;i++){T.step(i);if(progress)progress((i+1)/T.count);if(performance.now()-t0>12){await new Promise(r=>setTimeout(r));t0=performance.now();}}T.finish();
     this.U.tAlb.value=T.A.texture;this.U.tNrm.value=T.N.texture;this.U.tNoise.value=buildNoise(this.r);
     // lens kiri / kan / çatlak haritası
     const d=new THREE.WebGLRenderTarget(1024,576,{type:THREE.UnsignedByteType,depthBuffer:false});
@@ -74,13 +79,13 @@ export class Gfx{
     this.resize();
   }
   resize(){
-    const W=innerWidth,H=innerHeight,q=this.q;const dpr=Math.min(devicePixelRatio||1,2);let h=Math.min(H*dpr,q.maxH)*q.scale;h=Math.round(h/2)*2;const w=Math.round(h*W/H/2)*2;if(w===this.w&&h===this.h)return;this.w=w;this.h=h;
+    const W=this.yan?innerHeight:innerWidth,H=this.yan?innerWidth:innerHeight,q=this.q;const dpr=Math.min(devicePixelRatio||1,2);let h=Math.min(H*dpr,q.maxH)*q.scale;h=Math.round(h/2)*2;const w=Math.round(h*W/H/2)*2;if(w===this.w&&h===this.h)return;this.w=w;this.h=h;
     this.r.setPixelRatio(1);this.r.setSize(w,h,false);
     for(const t of this.rts||[])t.dispose();const hf={type:THREE.HalfFloatType,depthBuffer:false};const mk=(a,b,o)=>new THREE.WebGLRenderTarget(Math.max(1,a|0),Math.max(1,b|0),o);
     const scn=()=>{const t=mk(w,h,{type:THREE.HalfFloatType,samples:0,depthBuffer:true});t.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);return t;};
     this.rtS=[scn(),scn()];this.rtAO=mk(w/2,h/2,{type:THREE.UnsignedByteType,format:THREE.RedFormat,depthBuffer:false});this.rtAO2=mk(w/2,h/2,{type:THREE.UnsignedByteType,format:THREE.RedFormat,depthBuffer:false});
     this.rtV=mk(w/3,h/3,hf);this.rtC=mk(w,h,hf);this.rtH=[mk(w,h,hf),mk(w,h,hf)];this.rtB=[];for(let i=1;i<=6;i++)this.rtB.push(mk(w>>i,h>>i,hf));this.rtU=[];for(let i=1;i<=5;i++)this.rtU.push(mk(w>>i,h>>i,hf));
-    this.rtE=[0,1].map(()=>mk(1,1,{type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false}));
+    this.rtE=[0,1].map(()=>mk(1,1,{type:q.tex<=512?THREE.HalfFloatType:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false}));
     this.rtL=mk(w,h,{type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
     this.rts=[...this.rtS,this.rtAO,this.rtAO2,this.rtV,this.rtC,...this.rtH,...this.rtB,...this.rtU,...this.rtE,this.rtL];this.first=true;
     this.U.res.value.set(w,h);this.asp=w/h;const L=this.P.lens.uniforms;L.asp.value.set(w/h,1);const K=L.lens.value.x,ov=L.lens.value.y;this.tanX=Math.tan(K)*ov;this.cam.aspect=w/h;this.cam.fov=2*Math.atan(this.tanX/this.cam.aspect)*180/Math.PI;this.baseFov=this.cam.fov;this.cam.updateProjectionMatrix();
