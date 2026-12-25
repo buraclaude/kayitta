@@ -13,6 +13,134 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
+<script>
+// Dil: anahtar Türkçe metnin kendisi, karşılığı İngilizcesi. İlk boyamadan önce hazır olsun diye sayfanın içinde durur.
+window.DIL=(()=>{const EN={"Kayıtta: gövde kamerası oyunu":"Kayıtta: a body cam game",
+"Oyun görüntüsü":"Game view",
+"Sanatoryum":"Sanatorium",
+"Terk edilmiş hastane, öğleden sonra":"Abandoned hospital, afternoon",
+"Otopark −2":"Car park −2",
+"Yeraltı katı, sodyum ışığı, ıslak beton":"Underground level, sodium light, wet concrete",
+"Blok 9":"Block 9",
+"Elektriği kesik daire, gece baskını":"Flat with no power, night raid",
+"Binayı temizle":"Clear the building",
+"Hayatta kal":"Survive",
+"Çaylak":"Rookie",
+"Tecrübeli":"Veteran",
+"Gerçekçi":"Realistic",
+"Kaydı başlat":"Start recording",
+"Ayarlar ve tuşlar":"Settings and controls",
+"Hazırlanıyor":"Getting ready",
+"Hazırlanıyor %{0}":"Getting ready {0}%",
+"Kamera açılıyor":"Camera starting",
+"Harita kuruluyor: {0}":"Building map: {0}",
+"Yüzeyler üretiliyor":"Making surfaces",
+"Eşyalar yerleştiriliyor":"Placing objects",
+"Işık yükleniyor":"Loading light",
+"Kişiler ve silahlar hazırlanıyor":"Preparing people and weapons",
+"Yansımalar alınıyor":"Capturing reflections",
+"Hazır. Başlamak için tıkla":"Ready. Click to start",
+"Bu tarayıcı oyunun ihtiyaç duyduğu WebGL2 özelliğini açamadı. Chrome, Edge ya da Safari ile dene.":"This browser could not turn on WebGL2, which the game needs. Try Chrome, Edge or Safari.",
+"Açılamadı: {0}. Sayfayı yenile; sorun sürerse WebGL2 destekleyen bir tarayıcı dene.":"Could not start: {0}. Reload the page; if it keeps happening, try a browser that supports WebGL2.",
+"Görüntü koptu. Yenilemek için ekrana dokun ya da tıkla.":"The picture was lost. Tap or click to reload.",
+"Kayıt durdu":"Recording paused",
+"Devam et":"Resume",
+"Baştan başla":"Start over",
+"Menüye dön":"Back to menu",
+"Ayarlar":"Settings",
+"Dil":"Language",
+"Görüntü kalitesi":"Graphics quality",
+"Oto":"Auto",
+"Düşük":"Low",
+"Orta":"Medium",
+"Yüksek":"High",
+"Ultra":"Ultra",
+"Fare hassasiyeti":"Mouse sensitivity",
+"Bakış hassasiyeti":"Look sensitivity",
+"Ses":"Volume",
+"Yüzleri mozaikle":"Pixelate faces",
+"Kamera bozulması ve gren":"Camera glitches and grain",
+"Şarjör bitince kendiliğinden doldur":"Reload automatically when empty",
+"Tamam":"Done",
+"Model kaynakları ve lisanslar":"Model credits and licenses",
+"Eşya, araç ve tabanca modelleri":"Props, vehicles and the pistol are by",
+", AK ve M4 modelleri":", the AK and M4 are by",
+"(Classic Weapons Pack), pompalı":"(Classic Weapons Pack) and the shotgun is by",
+"(Guns & Explosives) tarafından CC0 ile paylaşıldı. İnsan modelleri":"(Guns & Explosives), all shared under CC0. The people come from the",
+"kütüphanesinden, MIT lisansıyla. Modeller oyun için küçültüldü ve düzenlendi.":"library, under the MIT license. The models were reduced and edited for the game.",
+"Yürü":"Move",
+"Koş":"Sprint",
+"Bak":"Look",
+"Ateş / nişan":"Fire / aim",
+"Sol tık / sağ tık":"Left / right click",
+"Doldur / şarjöre bak":"Reload / check magazine",
+"R / R basılı":"R / hold R",
+"Eğil":"Lean",
+"Çömel":"Crouch",
+"Fener":"Light",
+"Lazer":"Laser",
+"Flaş bombası":"Flashbang",
+"Silah değiştir":"Switch weapon",
+"1–4 veya tekerlek":"1–4 or wheel",
+"Duraklat":"Pause",
+"Esc veya P":"Esc or P",
+"Sol yarıyı sürükle":"Drag the left half",
+"Çubuğu sonuna kadar it":"Push the stick all the way",
+"Sağ yarıyı sürükle":"Drag the right half",
+"Ateş ederken bak":"Look while firing",
+"Ateş tuşunu sürükle":"Drag the Fire button",
+"Nişan, çömel, fener":"Aim, crouch, light",
+"Dokun: aç, dokun: kapat":"Tap: on, tap: off",
+"Sol üstteki Dur":"Pause, top left",
+"Ateş":"Fire",
+"Nişan":"Aim",
+"Doldur":"Reload",
+"Silah":"Weapon",
+"Flaş":"Flash",
+"Dur":"Pause",
+"Sürükle: yürü":"Drag: move",
+"Sürükle: bak":"Drag: look",
+"Tuşlar":"Controls",
+"WASD yürü, Shift koş, sağ tık nişan, Q/E eğil, C çömel, R doldur, F fener, L lazer, G flaş":"WASD move, Shift sprint, right click aim, Q/E lean, C crouch, R reload, F light, L laser, G flash",
+"Merkez":"Dispatch",
+"Binada silahlı {0} kişi var. Tek tek temizle.":"{0} armed suspects inside. Take them one at a time.",
+"Geliyorlar. Dayan.":"They're coming. Hold out.",
+"{0}. dalga. {1} kişi yaklaşıyor.":"Wave {0}. {1} incoming.",
+"Anlaşıldı. Bölge temiz, kaydı kapatabilirsin.":"Copy that. Area clear, you can stop recording.",
+"Kayıt başladı":"Recording started",
+"Kamera sahibi vuruldu":"Camera wearer shot",
+"Hedef etkisiz (baş, {0} m)":"Target down (head, {0} m)",
+"Hedef etkisiz ({0} m)":"Target down ({0} m)",
+"{0}. dalga: {1} kişi":"Wave {0}: {1} incoming",
+"Bölge temiz":"Area clear",
+"{0} dalga dayandın":"Waves survived: {0}",
+"Sinyal kesildi":"Signal lost",
+"Süre":"Time",
+"Etkisiz hale getirilen":"Neutralized",
+"Baştan vurulan":"Headshots",
+"Atılan mermi":"Shots fired",
+"İsabet":"Accuracy",
+"%{0}":"{0}%",
+"Seken mermi":"Ricochets",
+"Duvar delen mermi":"Shots through walls",
+"Yeni kayıt":"New recording",
+"BOŞ":"EMPTY",
+"DOLU":"FULL",
+"YARIDAN FAZLA":"OVER HALF",
+"YARISI":"HALF",
+"YARIDAN AZ":"UNDER HALF",
+"BİTMEK ÜZERE":"ALMOST EMPTY",
+"{0} fişek":"Shells: {0}",
+"{0} şarjör":"Mags: {0}"};
+let s={};try{s=JSON.parse(localStorage.getItem('kayitta')||'{}')||{};}catch(e){}
+const u=new URLSearchParams(location.search).get('lang'),b=(navigator.languages||[navigator.language||'']).some(l=>/^(tr|az)\b/i.test(l))?'tr':'en';
+const D={EN,dil:[u,s.dil,b].find(x=>x==='tr'||x==='en'),eksik:new Set(),
+  t(m,...a){let r=m;if(D.dil==='en'){if(m in EN)r=EN[m];else D.eksik.add(m);}return r.replace(/\{(\d)\}/g,(_,i)=>a[i]);},
+  // sayfada hazır duran yazıları çevirir; Türkçe aslını düğümde saklar
+  sayfa(){document.documentElement.lang=D.dil;document.title=D.t('Kayıtta: gövde kamerası oyunu');document.getElementById('c').setAttribute('aria-label',D.t('Oyun görüntüsü'));
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const k=n._tr??=n.nodeValue.trim();if(k in EN)n.nodeValue=n.nodeValue.replace(n.nodeValue.trim(),()=>D.dil==='en'?EN[k]:k);}}};
+return D;})();document.documentElement.lang=DIL.dil;
+</script>
 <style>
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ink:#f1ede3;--dim:rgba(241,237,227,.76);--line:rgba(241,237,227,.22);--rec:#ff4326;--bg:#0b0c0b;--cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -41,7 +169,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 #ltx{font:500 13px/1.5 var(--mono);color:var(--dim);min-height:1.5em}
 /* menü */
 #menu{display:grid;grid-template-rows:auto 1fr auto;padding:clamp(18px,3.4vw,48px);padding-left:max(clamp(18px,3.4vw,48px),calc(10px + var(--sl)));padding-right:max(clamp(18px,3.4vw,48px),calc(10px + var(--sr)));padding-bottom:max(clamp(18px,3.4vw,48px),calc(8px + var(--sb)));background:linear-gradient(to top,rgba(8,9,8,.93),rgba(8,9,8,.55) 42%,rgba(8,9,8,.0) 72%)}
-#menu header{display:flex;justify-content:space-between;align-items:start}
+#menu header{position:absolute;top:calc(clamp(8px,2.2vw,30px) + var(--st));right:max(clamp(10px,3.4vw,48px),calc(10px + var(--sr)))}#menu:not(.on) header{visibility:hidden}#dil button{font-size:16px;padding:8px 10px;color:var(--ink);text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.9)}#dil button:not(.on){border-color:transparent}
 #menu h1{font-size:clamp(56px,9.5vw,150px);text-shadow:0 2px 40px rgba(0,0,0,.45);margin-bottom:.16em}
 .low{align-self:end;grid-row:3;display:grid;gap:22px;min-width:0}
 #maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:940px}
@@ -110,7 +238,7 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
 <section id="load" class="scr"><h1>Kayıtta</h1><div id="bar"><i></i></div><p id="ltx">Kamera açılıyor</p></section>
 
 <section id="menu" class="scr on">
-  <header><span></span></header>
+  <header><div class="seg" id="dil" role="group" aria-label="Dil / Language"></div></header>
   <div class="low">
     <h1>Kayıtta</h1>
     <div id="maps"><button class="clip on"><img alt="" src="assets/sanatoryum.webp"><em>15:42</em><b>Sanatoryum</b><small>Terk edilmiş hastane, öğleden sonra</small></button><button class="clip"><img alt="" src="assets/otopark.webp"><em>23:17</em><b>Otopark −2</b><small>Yeraltı katı, sodyum ışığı, ıslak beton</small></button><button class="clip"><img alt="" src="assets/daire.webp"><em>03:08</em><b>Blok 9</b><small>Elektriği kesik daire, gece baskını</small></button></div>
@@ -122,6 +250,7 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
 <section id="pause" class="scr pan"><h2>Kayıt durdu</h2><div class="act" style="margin-top:0"><button class="go" id="res"><i></i>Devam et</button><button class="txt" data-open="set">Ayarlar ve tuşlar</button><button class="txt" id="again2">Baştan başla</button><button class="txt" id="quit">Menüye dön</button></div></section>
 
 <section id="set" class="scr pan" style="z-index:8"><h2>Ayarlar</h2><div class="cols"><div>
+  <div class="row"><span>Dil</span><div class="seg" id="dil2"></div></div>
   <div class="row"><span>Görüntü kalitesi</span><div class="seg" id="q"></div></div>
   <label class="row"><span id="snt">Fare hassasiyeti</span><input type="range" id="sens" min="0.2" max="3" step="0.05"></label>
   <label class="row"><span>Ses</span><input type="range" id="vol" min="0" max="1" step="0.02"></label>
@@ -152,7 +281,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details><div class="act"><button class="go" id="setx">Tamam</button></div></section>
 
 <section id="deb" class="scr pan"><h2 id="dh"></h2><div class="cols"><div id="ds"></div><div id="ev"></div></div><div class="act"><button class="go" id="again"><i></i>Yeni kayıt</button><button class="txt" id="quit2">Menüye dön</button></div></section>
-<script>document.getElementById('go').onclick=()=>{window.erken=1;for(const i of ['menu','load'])document.getElementById(i).classList.toggle('on',i==='load');};try{const m=JSON.parse(localStorage.getItem('kayitta')||'{}').map;if(m==='otopark'||m==='daire')document.getElementById('afis').src='assets/afis-'+m+'.webp';}catch(e){}</script>
+<script>DIL.sayfa();document.getElementById('go').onclick=()=>{window.erken=1;for(const i of ['menu','load'])document.getElementById(i).classList.toggle('on',i==='load');};try{const m=JSON.parse(localStorage.getItem('kayitta')||'{}').map;if(m==='otopark'||m==='daire')document.getElementById('afis').src='assets/afis-'+m+'.webp';}catch(e){}</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
