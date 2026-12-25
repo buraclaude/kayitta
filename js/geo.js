@@ -9,7 +9,7 @@ const hex=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
 export {hex};
 
 export class Builder{
-  constructor(seed){this.r=rng(seed);this.m=new THREE.Matrix4();this.st=[];this.P=[];this.N=[];this.U=[];this.S=[];this.T=[];this.K=[];this.C=[];this.col=[];this.colK=[];this.glass=[];this.lamps=[];this.decals=[];this.probe=0;this.nm=new THREE.Matrix3();this.models=[];}
+  constructor(seed){this.r=rng(seed);this.m=new THREE.Matrix4();this.st=[];this.P=[];this.N=[];this.U=[];this.S=[];this.T=[];this.K=[];this.C=[];this.col=[];this.colK=[];this.glass=[];this.lamps=[];this.decals=[];this.probe=0;this.nm=new THREE.Matrix3();this.models=[];this.kapilar=[];}
   // gerçek model yerleştir (yükleme models.js)
   model(n,{x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1,t}={}){const S=Array.isArray(s)?s:[s,s,s];const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(...S));this.models.push({n,m:this.m.clone().multiply(m),t});}
   push(m){this.st.push(this.m.clone());this.m.multiply(m);return this;}

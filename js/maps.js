@@ -111,4 +111,4 @@ function sanatoryum(){
 
 export const MAPS={sanatoryum,otopark,daire};
 export const INFO={sanatoryum:{ad:'Sanatoryum',alt:'Terk edilmiş hastane, öğleden sonra',saat:'15:42'},otopark:{ad:'Otopark −2',alt:'Yeraltı katı, sodyum ışığı, ıslak beton',saat:'23:17'},daire:{ad:'Blok 9',alt:'Elektriği kesik daire, gece baskını',saat:'03:08'}};
-export function makeMap(id){const m=MAPS[id]();m.built=m.b.finish(m.size,m.dens,m.boxes);m.glass=m.b.glass;m.lamps=m.b.lamps;m.decals=m.b.decals;return m;}
+export function makeMap(id){const m=MAPS[id]();m.built=m.b.finish(m.size,m.dens,m.boxes);m.glass=m.b.glass;m.lamps=m.b.lamps;m.decals=m.b.decals;m.kapilar=m.b.kapilar;for(const k of m.kapilar)for(const l of k.kanat){l.geo=l.b.finish(256,8).geo;l.b=null;}return m;}

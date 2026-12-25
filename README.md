@@ -7,6 +7,7 @@ Gövde kamerasından görülen, tarayıcıda oynanan gerçekçi 3D nişancı oyu
 - Üç harita: Sanatoryum, Otopark −2 ve Blok 9
 - Dört silah, iki oyun modu, üç zorluk
 - Sert yüzeyden seken, ince duvarı delen mermiler; fener, lazer ve flaş bombası
+- Aralanan, kapanan ve tekmelenen kapılar; oda ışığı kapıya göre değişir
 - Klavye, fare ve dokunmatik ekran
 
 Bilgisayarda denemek için klasörde bir yerel sunucu aç: `python3 -m http.server`

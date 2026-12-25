@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {L} from './textures.js';
 export const CFG={base:'assets/'};
-const V='?v=2';
+const V='?v=2',VI='?v=3';
 const geos=new Map(),texs=new Map(),esya=new Map();
 const al=async(u,d='m/')=>{const r=await fetch(CFG.base+d+u+V);if(!r.ok)throw Error('model '+u);return r;};
 export async function geo(id){if(!geos.has(id))geos.set(id,(async()=>{const {H,p,n,u,B,W,I:f}=await (await al(id+'.json')).json(),V=H.v;
@@ -17,7 +17,7 @@ export function part(g,names){const b=new THREE.BufferGeometry();const at=g.at||
   const l=names||Object.keys(g.H.parts);let c=0;for(const n of l)c+=g.H.parts[n][1];const I=new g.I.constructor(c);let o=0;for(const n of l){const [s,m]=g.H.parts[n];I.set(g.I.subarray(s,s+m),o);o+=m;}b.setIndex(new THREE.BufferAttribute(I,1));return b;}
 const KAT={varil1:L.METALP,varil2:L.RUBBER,varil3:L.METALP,sandalye1:L.RUBBER,sandalye2:L.WOOD,sandalye3:L.RUBBER,sira:L.WOOD,tekerlekli:L.STEEL,masa:L.METALP,televizyon:L.WOOD,bank:L.WOOD,lastik:L.RUBBER,kanepe2:L.LEATHER,kanepe3:L.LEATHER,copposeti:L.FABRIC,pano:L.METALP,valiz:L.LEATHER,kitaplik:L.WOOD,sandik1:L.WOOD,sandik2:L.WOOD,raf:L.STEEL,koli:L.CARD,bariyer:L.CONCRETE,ocak:L.METALP,yanginsondur:L.STEEL,karyola:L.STEEL,sigorta:L.METALP,brandaliaraba:L.METALP};
 const esyaAdlari=lv=>[...new Set(lv.b.models.map(m=>m.n))];
-const cekEsya=id=>{if(!esya.has(id)){const p=fetch(CFG.base+id+'-esya.webp'+V).then(r=>r.ok?r.blob():null);p.catch(()=>esya.delete(id));esya.set(id,p);}return esya.get(id);};
+const cekEsya=id=>{if(!esya.has(id)){const p=fetch(CFG.base+id+'-esya.webp'+VI).then(r=>r.ok?r.blob():null);p.catch(()=>esya.delete(id));esya.set(id,p);}return esya.get(id);};
 // haritanın dosyalarını önceden indirmeye başlatır
 export function cekHarita(G,lv,id){cekEsya(id);for(const n of esyaAdlari(lv)){geo(n).catch(()=>{});tex(G,n).catch(()=>{});}}
 // lv.b.models -> dünya uzayında birleşik ağlar (oda parçalarına bölünmüş)
@@ -30,5 +30,5 @@ export async function loadProps(G,lv,prog){
     const key=n+'|'+Math.floor(c.x/12)+'|'+Math.floor(c.z/12);let h=ch.get(key);if(!h)ch.set(key,h={n,I:[],box:new THREE.Box3()});for(let i=0;i<g.I.length;i++){const j=g.I[i]+o;h.I.push(j);h.box.expandByPoint(v.set(P[j*3],P[j*3+1],P[j*3+2]));}o+=V;}
   const E=new Uint8Array(nv*4).fill(128),D=new Uint8Array(nv*4).fill(128);
   lv.props={nv,P,N,K,A,at:{position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,4,true),uv:new THREE.BufferAttribute(U,2),tint:new THREE.BufferAttribute(T,4,true),bE:new THREE.BufferAttribute(E,4,true),bD:new THREE.BufferAttribute(D,4,true)},list:[...ch.values()].map(h=>({n:h.n,idx:new Uint32Array(h.I),box:h.box,tex:ts[h.n]}))};lv.props.tris=lv.props.list.reduce((a,h)=>a+h.idx.length/3,0);return lv;}
-// köşe ışığı: kayıpsız webp; üst yarı E, alt yarı D, piksel başına bir köşe
-export async function propLight(lv,id){if(!lv.props||!lv.props.nv)return false;try{const bl=await cekEsya(id);if(!bl)return false;const im=await createImageBitmap(bl,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),n=lv.props.nv,w=im.width,h=im.height/2;if(w*h<n||w*(h-1)>=n)return false;const c=new OffscreenCanvas(w,h*2),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);im.close();const b=g.getImageData(0,0,w,h*2).data,{bE,bD}=lv.props.at,o=w*h*4;for(let i=0;i<n*4;i+=4)for(let k=0;k<3;k++){bE.array[i+k]=b[i+k];bD.array[i+k]=b[o+i+k];}bE.needsUpdate=bD.needsUpdate=true;return true;}catch(e){return false;}}
+// köşe ışığı: kayıpsız webp; üstte E, ortada D, altta kapı oranı, piksel başına bir köşe
+export async function propLight(lv,id){if(!lv.props||!lv.props.nv)return false;try{const bl=await cekEsya(id);if(!bl)return false;const im=await createImageBitmap(bl,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),n=lv.props.nv,w=im.width,h=im.height/3;if(w*h<n||w*(h-1)>=n)return false;const c=new OffscreenCanvas(w,h*3),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);im.close();const b=g.getImageData(0,0,w,h*3).data,{bE,bD}=lv.props.at,o=w*h*4;for(let i=0;i<n*4;i+=4)for(let k=0;k<3;k++){bE.array[i+k]=b[i+k];bD.array[i+k]=b[o+i+k];if(k===0)bE.array[i+3]=Math.min(255,b[2*o+i]*255/248+.5);}bE.needsUpdate=bD.needsUpdate=true;return true;}catch(e){return false;}}

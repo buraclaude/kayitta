@@ -48,7 +48,7 @@ out vec3 vW,vN;out vec2 vU,vL;out vec4 vT;flat out ivec3 vK;
 void main(){vW=position;vN=normal;vU=uv;vL=uv1;vT=tint;vK=ivec3(matl.xyz+.5);gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 export const STATIC_F=COMMON+SKY+SHADOW+LIGHT+/*glsl*/`
 in vec3 vW,vN;in vec2 vU,vL;in vec4 vT;flat in ivec3 vK;out vec4 o;
-uniform sampler2DArray tAlb,tNrm;uniform sampler2D tLM,tLD;uniform float lmR,hasLM;uniform vec4 wain;uniform vec4 gr; // gr: kir, ıslaklık, tavan yüksekliği, -
+uniform sampler2DArray tAlb,tNrm;uniform sampler2D tLM,tLD,tKR,tKA;uniform float lmR,hasLM,kaOn;uniform vec4 wain,kaO;uniform vec4 gr; // gr: kir, ıslaklık, tavan yüksekliği, -
 uniform sampler2D tPrev,tPrevD;uniform mat4 prevVP,VP;uniform vec2 res;uniform float ssrOn;uniform vec2 nf;
 float lin(float z){return nf.x*nf.y/(nf.y-z*(nf.y-nf.x));}
 vec4 ssr(vec3 w,vec3 R,float ph){float t=.12*(1.+ph);vec3 pw=w;for(int i=0;i<22;i++){vec3 q=w+R*t;vec4 c=prevVP*vec4(q,1.);if(c.w<=0.05)break;vec2 u=c.xy/c.w*.5+.5;if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))break;
@@ -77,7 +77,7 @@ void main(){
  vec3 N=normalize(Tg*iv*nx.x+Bt*iv*nx.y+Ng*sqrt(max(0.,1.-dot(nx,nx))));if(dot(N,V)<0.)N=normalize(N-1.02*dot(N,V)*V);
  float a=max(rough*rough,.002);float nv=sat(dot(N,V));vec3 f0=mix(vec3(.04),alb,metal);vec3 dif=alb*(1.-metal);float cav=mix(1.,smoothstep(.0,.5,hgt)*.55+.45,1.-wet);
  // önceden hesaplanmış dolaylı ışık
- vec3 E;vec3 Dd=vec3(0.);float dl=0.;if(hasLM>.5){vec3 q=texture(tLM,vL).rgb;E=q*q*q*lmR;Dd=texture(tLD,vL).rgb*2.-1.;float w=(dot(N,Dd)*.5+.5)/max(.25,dot(Ng,Dd)*.5+.5);E*=clamp(w,.25,1.9);dl=length(Dd);}else E=vec3(.25)*(Ng.y*.3+.7);
+ vec3 E;vec3 Dd=vec3(0.);float dl=0.;if(hasLM>.5){vec3 q=texture(tLM,vL).rgb;E=q*q*q*lmR;Dd=texture(tLD,vL).rgb*2.-1.;float w=(dot(N,Dd)*.5+.5)/max(.25,dot(Ng,Dd)*.5+.5);E*=clamp(w,.25,1.9);dl=length(Dd);if(kaOn>.5){float kr=texture(tKR,vL).r;E*=mix(1.,max(kr*kr*1.5,.2),texture(tKA,(vW.xz+Ng.xz*.28-kaO.xy)*kaO.zw).r);}}else E=vec3(.25)*(Ng.y*.3+.7);
  E*=cav;vec3 D=E,S=vec3(0.);
  if(dl>.3){vec3 Ld=Dd/dl;S+=E*.55*dl*ggx(N,V,Ld,max(a,.12))*fres(f0,.6);}
  float nl=dot(N,sunDir);if(dot(Ng,sunDir)>0.&&nl>0.&&sunCol.g>0.)direct(sunCol*sunVis(vW,Ng,ph,7),sunDir,N,V,a,f0,D,S);
@@ -126,10 +126,10 @@ vec3 tangN(vec3 Ng,vec3 w,vec2 u,vec2 nx){vec3 dp1=dFdx(w),dp2=dFdy(w);vec2 d1=d
 `;
 // haritadaki eşyalar: köşe başına önceden hesaplanmış ışık
 export const PROP_V=/*glsl*/`
-in vec3 position;in vec3 normal;in vec2 uv;in vec4 tint,bE,bD;uniform mat4 viewMatrix,projectionMatrix;out vec3 vW,vN,vE,vD,vT;out vec2 vU;flat out int vK;
-void main(){vW=position;vN=normal;vU=uv;vE=bE.rgb;vD=bD.rgb;vT=tint.rgb*2.;vK=int(tint.a*255.+.5);gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
+in vec3 position;in vec3 normal;in vec2 uv;in vec4 tint,bE,bD;uniform mat4 viewMatrix,projectionMatrix;uniform highp sampler2D tKA;uniform vec4 kaO;uniform float kaOn;out vec3 vW,vN,vE,vD,vT;out vec2 vU;out float vKf;flat out int vK;
+void main(){vW=position;vN=normal;vU=uv;vE=bE.rgb;vKf=1.;if(kaOn>.5)vKf=mix(1.,max(bE.a*bE.a*1.5,.2),textureLod(tKA,(position.xz+normal.xz*.2-kaO.xy)*kaO.zw,0.).r);vD=bD.rgb;vT=tint.rgb*2.;vK=int(tint.a*255.+.5);gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 export const PROP_F=COMMON+SKY+SHADOW+LIGHT+TANG+/*glsl*/`
-in vec3 vW,vN,vE,vD,vT;in vec2 vU;flat in int vK;out vec4 o;uniform sampler2D tA,tB;uniform float lmR,hasLM,dust;uniform vec4 gr;
+in vec3 vW,vN,vE,vD,vT;in vec2 vU;in float vKf;flat in int vK;out vec4 o;uniform sampler2D tA,tB;uniform float lmR,hasLM,dust;uniform vec4 gr;
 void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(camPos-vW);float ph=ign(gl_FragCoord.xy)*6.2831;
  vec4 A=texture(tA,vU),B=texture(tB,vU);vec3 alb=pow(A.rgb,vec3(2.2))*vT;float rough=clamp(A.a,.06,1.),metal=B.b;
  vec3 N=tangN(Ng,vW,vU,B.xy*2.-1.);if(dot(N,V)<0.)N=normalize(N-1.02*dot(N,V)*V);
@@ -137,11 +137,36 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
  vec3 an=abs(Ng);vec2 wp=an.y>.6?vW.xz:(an.x>an.z?vW.zy:vW.xy);vec4 n1=texture(tNoise,wp*.21),n2=texture(tNoise,wp*1.3+.37);float up=smoothstep(.35,.95,N.y);
  float du=dust*sat(up*(.35+.9*n1.r)*(.55+.9*n2.g)+.22*exp(-max(vW.y,0.)*5.)*n1.g);alb=mix(alb,vec3(.33,.30,.25),du*.62);rough=mix(rough,.95,du*.8);metal*=1.-du*.8;alb*=.86+.28*n2.r;
  float a=max(rough*rough,.004);float nv=sat(dot(N,V));vec3 f0=mix(vec3(.04),alb,metal);vec3 dif=alb*(1.-metal);
- vec3 E,Dd=vec3(0.);float dl=0.;if(hasLM>.5){E=vE*vE*vE*lmR;Dd=vD*2.-1.;float w=(dot(N,Dd)*.5+.5)/max(.25,dot(Ng,Dd)*.5+.5);E*=clamp(w,.25,1.9);dl=length(Dd);}else E=vec3(.25)*(Ng.y*.3+.7);
+ vec3 E,Dd=vec3(0.);float dl=0.;if(hasLM>.5){E=vE*vE*vE*lmR*vKf;Dd=vD*2.-1.;float w=(dot(N,Dd)*.5+.5)/max(.25,dot(Ng,Dd)*.5+.5);E*=clamp(w,.25,1.9);dl=length(Dd);}else E=vec3(.25)*(Ng.y*.3+.7);
  vec3 D=E,S=vec3(0.);if(dl>.3){vec3 Ld=Dd/dl;S+=E*.55*dl*ggx(N,V,Ld,max(a,.12))*fres(f0,.6);}
  float nl=dot(N,sunDir);if(dot(Ng,sunDir)>0.&&nl>0.&&sunCol.g>0.)direct(sunCol*sunVis(vW,Ng,ph,6),sunDir,N,V,a,f0,D,S);
  vec3 Lf;vec3 fc=flash(vW,Ng,ph,4,Lf);if(fc.g>0.)direct(fc,Lf,N,V,a,f0,D,S);points(vW,N,V,a,f0,D,S);
  vec2 eb=envB(rough,nv);vec3 R=reflect(-V,N);vec3 en=envS(vK,vW,R,rough);en*=mix(1.,clamp(lum(E)/max(envAvg[vK],1e-4),.05,2.2),.45+.5*rough);S+=en*(f0*eb.x+eb.y);
+ o=vec4(max(dif*D+S,0.),1.);}`;
+// açılan kapı kanadı: UV dokulu, ışığı dört köşedeki sondalardan alır
+export const KAPI_V=/*glsl*/`
+in vec3 position;in vec3 normal;in vec2 uv;in vec4 tint;in vec4 matl;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vW,vN,vO;out vec2 vU;out vec4 vT;flat out ivec2 vK;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vO=position;vN=mat3(modelMatrix)*normal;vU=uv;vT=tint;vK=ivec2(int(matl.x+.5),normal.z>=0.?0:1);gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const KAPI_F=COMMON+SKY+SHADOW+LIGHT+/*glsl*/`
+in vec3 vW,vN,vO;in vec2 vU;in vec4 vT;flat in ivec2 vK;out vec4 o;uniform sampler2DArray tAlb,tNrm;uniform vec3 amb[24];uniform int pk2[2];uniform vec2 boy;uniform vec4 gr;
+vec3 E6(int c,vec3 N,vec3 n2){return (N.x>0.?amb[c]:amb[c+1])*n2.x+(N.y>0.?amb[c+2]:amb[c+3])*n2.y+(N.z>0.?amb[c+4]:amb[c+5])*n2.z;}
+void main(){vec3 Ng=normalize(vN),V=normalize(camPos-vW);int layer=vK.x,pk=pk2[vK.y];float ph=ign(gl_FragCoord.xy)*6.2831;
+ vec4 A=texture(tAlb,vec3(vU,float(layer))),B=texture(tNrm,vec3(vU,float(layer)));vec3 alb=A.rgb*A.rgb;float rough=A.a,hgt=B.b;
+ if(layer==2){ // boyalı ahşap: boya yer yer kalkmış, altından ahşap görünür
+  float mk=texture(tNoise,vO.xy*.31+float(vK.y)*.41+boy.x*3.).g*.75+texture(tNoise,vO.xy*1.7+.2).r*.25,ed=min(min(abs(vO.x),boy.x-abs(vO.x)),min(vO.y,boy.y-vO.y));float ky=max(B.a,1.-smoothstep(.60,.66,mk+.10*exp(-ed*18.)));vec4 W=texture(tAlb,vec3(vO.yx*.55,6.));alb=mix(W.rgb*W.rgb*vec3(.62,.50,.40),mix(alb,vec3(.62,.60,.56)*(.85+.3*hgt),smoothstep(.0,.4,1.-B.a))*vT.rgb,ky);rough=mix(W.a,mix(rough,.55,.5),ky);hgt=mix(hgt,.5,.5);
+ }else alb*=mix(vec3(1.),vT.rgb,(layer==8||layer==6||layer==16||layer==14||layer==11||layer==12)?1.:B.a);float metal=layer==8?1.:(layer==7?(1.-B.a)*.35:0.);
+ vec3 dp1=dFdx(vW),dp2=dFdy(vW);vec2 d1=dFdx(vU),d2=dFdy(vU);vec3 p2=cross(dp2,Ng),p1=cross(Ng,dp1);vec3 Tg=p2*d1.x+p1*d2.x,Bt=p2*d1.y+p1*d2.y;float iv=inversesqrt(max(max(dot(Tg,Tg),dot(Bt,Bt)),1e-20));vec2 nx=B.xy*2.-1.;
+ // kir: dipte, kolun çevresinde ve kenarlarda
+ vec2 wp=vO.xy+boy*float(vK.y)*3.1;vec4 n1=texture(tNoise,wp*.083+boy.x),n2=texture(tNoise,wp*.31+.37);float foot=exp(-max(vO.y,0.)*2.6)*(.35+1.1*n1.g),leak=smoothstep(.52,.80,texture(tNoise,vec2(wp.x*.55,wp.y*.035)).a*.6+n1.r*.45)*smoothstep(0.,boy.y,vO.y);
+ float el=exp(-dot((vec2(abs(vO.x),vO.y)-vec2(boy.x-.12,1.08))*vec2(3.2,2.4),(vec2(abs(vO.x),vO.y)-vec2(boy.x-.12,1.08))*vec2(3.2,2.4)))*(.3+.9*n2.g);
+ float dirt=sat(gr.x*(foot+.75*leak+.6*smoothstep(.48,.75,n1.b)+.55*el));alb*=mix(vec3(1.),vec3(.40,.31,.21),dirt*.85);alb*=.82+.36*n2.r;rough=mix(rough,.95,dirt*.5);
+ vec3 N=normalize(Tg*iv*nx.x+Bt*iv*nx.y+Ng*sqrt(max(0.,1.-dot(nx,nx))));if(dot(N,V)<0.)N=normalize(N-1.02*dot(N,V)*V);
+ float a=max(rough*rough,.002);float nv=sat(dot(N,V));vec3 f0=mix(vec3(.04),alb,metal),dif=alb*(1.-metal);float cav=smoothstep(.0,.5,hgt)*.55+.45;
+ vec3 q=N*N;float u=smoothstep(.1,.95,abs(vO.x)/boy.x),v=smoothstep(.3,1.9,vO.y);vec3 E=mix(mix(E6(0,N,q),E6(6,N,q),u),mix(E6(12,N,q),E6(18,N,q),u),v);
+ E*=cav*mix(.62,1.,smoothstep(.0,.30,vO.y))*mix(.70,1.,smoothstep(.0,.10,abs(vO.x)));vec3 D=E,S=vec3(0.);
+ if(sunCol.g>0.&&dot(Ng,sunDir)>0.&&dot(N,sunDir)>0.)direct(sunCol*sunVis(vW,Ng,ph,6),sunDir,N,V,a,f0,D,S);
+ vec3 Lf;vec3 fc=flash(vW,Ng,ph,5,Lf);if(fc.g>0.)direct(fc,Lf,N,V,a,f0,D,S);points(vW,N,V,a,f0,D,S);
+ vec2 eb=envB(rough,nv);vec3 en=envS(pk,vW,reflect(-V,N),rough);en*=mix(1.,clamp(lum(E)/max(envAvg[pk],1e-4),.05,2.2),.35+.6*rough);S+=en*(f0*eb.x+eb.y)*cav;
  o=vec4(max(dif*D+S,0.),1.);}`;
 // silah, kol ve insan
 export const TEX_V=(skin)=>/*glsl*/`

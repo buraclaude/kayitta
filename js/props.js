@@ -1,6 +1,6 @@
 // Prop kütüphanesi — hepsi parametrik geometri
 import {L} from './textures.js';
-import {hex} from './geo.js';
+import {hex,Builder} from './geo.js';
 const T=hex;
 export const mat={
   steel:{l:L.STEEL,t:[.55,.55,.56]},dark:{l:L.STEEL,t:[.16,.16,.17]},chrome:{l:L.STEEL,t:[1.2,1.2,1.2]},
@@ -14,11 +14,21 @@ export function door(b,w,h,{open=0,color='#6f7f73',frame='#5a6358',metal=false,s
   b.box(-w/2-.03,h/2+.03,0,.07,h+.06,t,{...F,b:.008,c:1});b.box(w/2+.03,h/2+.03,0,.07,h+.06,t,{...F,b:.008,c:1});b.box(0,h+.035,0,w+.12,.07,t,{...F,b:.008});
   if(open===null)return;
   const D=metal?pm(color):{l:L.PAINT,t:T(color).map(x=>x*1.3),us:.7};
-  const leaf=(sx,lw,ang)=>b.at(sx*w/2,0,.05*side,ang,()=>{const c=-sx*lw/2;
-    if(win){b.box(c,.5,0,lw-.01,.98,.045,{...D,b:.004,c:1});b.box(c,h-.18,0,lw-.01,.34,.045,{...D,b:.004});b.box(c-lw*.36,1.42,0,lw*.26,.9,.045,{...D,b:.004,c:1});b.box(c+lw*.36,1.42,0,lw*.26,.9,.045,{...D,b:.004,c:1});}
-    else{b.box(c,h/2+.005,0,lw-.01,h-.02,.045,{...D,b:.004,c:1});for(const y of [.55,1.5])for(const z of [-1,1])b.box(c,y,z*.026,lw*.66,.72,.008,{...D,b:.004});}
-    const hx=-sx*(lw-.08);for(const z of [-1,1]){b.box(hx,1.02,z*.03,.04,.16,.012,{...mat.steel,b:.003});b.tube([[hx,1.04,z*.03],[hx,1.04,z*.075],[hx+sx*.11,1.04,z*.075]],.009,{...mat.steel,sg:6});}});
-  if(n===2){leaf(-1,w/2,-open*side);leaf(1,w/2,open*side*.7);}else leaf(-1,w,-open*side);
+  // kanat haritaya katılmaz: menteşe köşesi sıfırda duran ayrı bir ağ olur, kapi.js döndürür
+  const leaf=(sx,lw)=>{const c=-sx*lw/2,K=[],t=.045,W=lw-.01,y0=.015,y1=h-.005;let tohum=0;for(let i=0;i<(win?12:14);i++)tohum=(tohum*31+b.r()*1e6)|0; // haritanın rastgele sırası değişmesin
+    const q=new Builder(tohum),kt=(x,y,w,h)=>K.push([x-w/2,y-h/2,x+w/2,y+h/2]),g=(x,y,w,h,d=t,o={})=>q.box(x,y,0,w,h,d,{...D,b:.003,...o}),iki=f=>{for(const z of [-1,1])f(z);};
+    const ST={...mat.steel,b:.002};
+    if(win){const s=lw*.26,wy=[.99,h-.35];kt(c,.5,W,.98);kt(c,h-.18,W,.34);kt(c-lw*.36,1.42,s,.9);kt(c+lw*.36,1.42,s,.9);g(c,.5,W,.97);g(c,h-.18,W,.345);for(const e of [-1,1])g(c+e*lw*.36,(wy[0]+wy[1])/2,s,wy[1]-wy[0]);
+      const ww=lw*.46,my=(wy[0]+wy[1])/2,wh=wy[1]-wy[0];iki(z=>{for(const e of [-1,1]){q.box(c+e*(ww/2+.009),my,z*.0245,.018,wh+.036,.012,{...D,b:.004});q.box(c,my+e*(wh/2+.009),z*.0245,ww,.018,.012,{...D,b:.004});}q.box(c,.17,z*.0235,W-.06,.26,.003,ST);});}
+    else{kt(c,(y0+y1)/2,W,y1-y0);const s=Math.min(.115,lw*.13),x0=c-W/2,x1=c+W/2,al=.21,or=[.93,1.09],us=.125;
+      if(metal){g(c,(y0+y1)/2,W,y1-y0);iki(z=>{for(const [a,e] of [[.32,.92],[1.16,h-.20]])q.box(c,(a+e)/2,z*.0235,W-.24,e-a,.006,{...D,b:.005});q.box(c,.15,z*.0235,W-.05,.22,.003,ST);for(let i=0;i<6;i++)q.box(c,.45+i*.055,z*.0285,W-.40,.016,.010,{...D,b:.004});});}
+      else{for(const e of [-1,1])g(c+e*(W/2-s/2),(y0+y1)/2,s,y1-y0);const iw=W-2*s;g(c,y0+al/2,iw,al);g(c,(or[0]+or[1])/2,iw,or[1]-or[0]);g(c,y1-us/2,iw,us);const n=lw>.75?2:1,ms=.085;
+        for(const [a,e] of [[y0+al,or[0]],[or[1],y1-us]]){if(n>1)g(c,(a+e)/2,ms,e-a);const pw=(iw-(n-1)*ms)/n;for(let k=0;k<n;k++){const px=c-iw/2+pw/2+k*(pw+ms);g(px,(a+e)/2,pw,e-a,.016,{b:0});g(px,(a+e)/2,pw-.075,e-a-.075,.030,{b:.011});iki(z=>{const r=.012;for(const d of [-1,1]){q.box(px+d*(pw/2-r/2),(a+e)/2,z*.0155,r,e-a,.010,{...D,b:.004});q.box(px,(a+e)/2+d*((e-a)/2-r/2),z*.0155,pw,r,.010,{...D,b:.004});}});}}}}
+    // kol, ayna, kilit göbeği ve menteşeler
+    const hx=-sx*(lw-.065);iki(z=>{q.box(hx,1.0,z*.0245,.038,.215,.005,ST);q.tube([[hx,1.045,z*.026],[hx,1.045,z*.078],[hx+sx*.118,1.040,z*.078]],.0085,{...mat.steel,sg:8,rb:.018});q.at(hx,1.045,z*.027,0,()=>q.cyl(0,0,0,.016,.014,.008,12,{...mat.steel,b:.002}),z*Math.PI/2);q.at(hx,.945,z*.027,0,()=>q.cyl(0,0,0,.0085,.0085,.006,10,{...mat.dark,b:.001}),z*Math.PI/2);});
+    q.box(-sx*(lw-.0055),1.0,0,.002,.20,.022,ST);for(const y of [.22,h/2,h-.24])q.cyl(-sx*.002,y,side*.027,.0085,.0085,.10,8,{...mat.steel,b:.002});
+    return {sx,L:lw,x:sx*w/2,z:.05*side,kutu:K,b:q};};
+  b.kapilar.push({m:b.m.clone(),w,h,ac:open,side,metal,win,kanat:n===2?[leaf(-1,w/2),leaf(1,w/2)]:[leaf(-1,w)]});
 }
 export function windowFrame(b,w,h,{th=.35,color='#b9b7a8',nx=3,ny=2,broken=.4,glass=true,bars=false,sill=true}={}){
   const F={l:L.METALP,t:T(color),b:.004,res:.8},f=.05;

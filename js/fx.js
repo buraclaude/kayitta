@@ -27,7 +27,7 @@ function atlas(){ // 4x4, 0.5 gri = etkisiz (çarpımsal x2 karışım)
 export class Fx{
   constructor(g){this.g=g;const U=g.U;
     // çıkartmalar
-    this.nD=420;this.dHead=0;this.dStatic=0;const q=new THREE.InstancedBufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));q.setIndex([0,1,2,0,2,3]);const A=(n,s)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.nD*s),s);a.setUsage(THREE.DynamicDrawUsage);q.setAttribute(n,a);return a;};
+    this.nD=420;this.dGen=new Uint32Array(this.nD);this.dHead=0;this.dStatic=0;const q=new THREE.InstancedBufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));q.setIndex([0,1,2,0,2,3]);const A=(n,s)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.nD*s),s);a.setUsage(THREE.DynamicDrawUsage);q.setAttribute(n,a);return a;};
     this.dP=A('iP',4);this.dN=A('iN',4);this.dU=A('iU',4);q.instanceCount=0;this.dG=q;this.atl=atlas();
     this.dM=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.SrcColorFactor,uniforms:{t:{value:this.atl},time:U.time},
       vertexShader:`in vec3 position;in vec4 iP,iN,iU;uniform mat4 viewMatrix,projectionMatrix;uniform float time;out vec2 u;out float al;void main(){vec3 n=iN.xyz,t=iU.xyz,b=cross(n,t);float g=iU.w<0.?1.-exp(-(time+iU.w)*.35):1.;float w=iN.w*(iU.w<0.?max(.15,g):1.);float asp=fract(iP.w)*4.;float cell=floor(iP.w);vec3 p=iP.xyz+t*position.x*w+b*position.y*w*asp+n*.0015;vec2 q=vec2(position.x+.5,.5-position.y);q=q*.992+.004;u=(vec2(mod(cell,4.),floor(cell/4.))+q)/4.;u.y=1.-u.y;al=1.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -53,7 +53,7 @@ export class Fx{
   }
   clear(){this.dHead=this.dStatic;this.dG.instanceCount=this.dStatic;this.p.length=0;for(const c of this.cs){c.on=false;c.m.visible=false;}}
   setStatic(list){this.dHead=this.dStatic=0;for(const d of list)this.decal(d.p,d.n,d.u,d.w,CELLS.indexOf(d.cell),d.h/d.w);this.dStatic=this.dHead;}
-  decal(p,n,u,w,cell,asp=1,grow=0){let i=this.dHead;if(i>=this.nD){i=this.dStatic;this.dHead=this.dStatic;}this.dHead++;this.dG.instanceCount=Math.max(this.dG.instanceCount,this.dHead);
+  decal(p,n,u,w,cell,asp=1,grow=0){let i=this.dHead;if(i>=this.nD){i=this.dStatic;this.dHead=this.dStatic;}this.dHead++;this.dGen[i]++;this.dSon=i;this.dG.instanceCount=Math.max(this.dG.instanceCount,this.dHead);
     if(!u){u=Math.abs(n.y)>.9?V(1,0,0):V(0,1,0).cross(n).normalize();const b=n.clone().cross(u),a=Math.random()*6.28;u=u.multiplyScalar(Math.cos(a)).addScaledVector(b,Math.sin(a));}else u=u.clone().sub(n.clone().multiplyScalar(u.dot(n))).normalize();
     this.dP.setXYZW(i,p.x,p.y,p.z,cell+asp*.2499);this.dN.setXYZW(i,n.x,n.y,n.z,w);this.dU.setXYZW(i,u.x,u.y,u.z,grow?-this.g.U.time.value:0);this.dP.needsUpdate=this.dN.needsUpdate=this.dU.needsUpdate=true;}
   light(p){this.g.ambient(p,this.amb);const o=this.lc.set(0,0,0);for(const a of this.amb)o.addScaledVector(a,1/6);return o.clone();}

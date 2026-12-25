@@ -12,10 +12,10 @@ export class Gfx{
     const r=this.r=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:!!q.keep});
     r.autoClear=false;r.debug.checkShaderErrors=!!window.HATA;r.shadowMap.autoUpdate=false;r.sortObjects=true;r.info.autoReset=false;
     this.cam=new THREE.PerspectiveCamera(78,16/9,.035,220);this.cam.rotation.order='YXZ';
-    this.sStatic=new THREE.Scene();this.sSky=new THREE.Scene();this.sDyn=new THREE.Scene();this.sView=new THREE.Scene();this.sGlass=new THREE.Scene();this.sFx=new THREE.Scene();this.sDecal=new THREE.Scene();this.sShadow=new THREE.Scene();
-    for(const s of [this.sStatic,this.sSky,this.sGlass,this.sDecal,this.sFx])s.matrixWorldAutoUpdate=true;
+    this.sStatic=new THREE.Scene();this.sSky=new THREE.Scene();this.sDyn=new THREE.Scene();this.sView=new THREE.Scene();this.sGlass=new THREE.Scene();this.sFx=new THREE.Scene();this.sDecal=new THREE.Scene();this.sKapi=new THREE.Scene();this.sShadow=new THREE.Scene();
+    for(const s of [this.sStatic,this.sSky,this.sGlass,this.sDecal,this.sKapi,this.sFx])s.matrixWorldAutoUpdate=true;
     const v=x=>({value:x}),arr=(n,f)=>Array.from({length:n},f);
-    this.U={tAlb:v(null),tNrm:v(null),tNoise:v(null),tLM:v(null),tLD:v(null),lmR:v(1),hasLM:v(0),wain:v(new THREE.Vector4(.1,.2,.18,1.4)),gr:v(new THREE.Vector4(1,0,3.3,0)),
+    this.U={tAlb:v(null),tNrm:v(null),tNoise:v(null),tLM:v(null),tLD:v(null),lmR:v(1),hasLM:v(0),tKR:v(null),tKA:v(null),kaO:v(new THREE.Vector4(0,0,1,1)),kaOn:v(0),wain:v(new THREE.Vector4(.1,.2,.18,1.4)),gr:v(new THREE.Vector4(1,0,3.3,0)),
       skyZ:v(new V3()),skyH:v(new V3()),skyG:v(new V3()),skyP:v(new THREE.Vector4()),tSun:v(null),tSun2:v(null),tFl:v(null),sunM:v(new M4()),sunM2:v(new M4()),flM:v(new M4()),sunDir:v(new V3(0,1,0)),sunCol:v(new V3()),
       flP:v(new V3()),flD:v(new V3(0,0,-1)),flC:v(new V3(9,9.3,10)),flOn:v(0),camPos:v(new V3()),ptP:v(arr(4,()=>new THREE.Vector4())),ptC:v(arr(4,()=>new V3())),time:v(0),tEnv:v(null),
       pPos:v(arr(12,()=>new THREE.Vector4())),pMin:v(arr(12,()=>new THREE.Vector4(-50,-50,-50,0))),pMax:v(arr(12,()=>new THREE.Vector4(50,50,50,0))),envAvg:v(new Float32Array(12).fill(1)),
@@ -34,7 +34,7 @@ export class Gfx{
       lens:P(S.LENS_F,{tC:v(null),tB:v(null),tE:v(null),tNoise:U.tNoise,tDirt:v(null),lens:v(new THREE.Vector4(.90,1.10,.85,.075)),rs:v(new THREE.Vector2()),asp:v(new THREE.Vector2(16/9,1)),ca:v(.010),time:U.time,dmg:v(0),grain:v(1),blood:v(0),mos:v(1),flashy:v(0),heads:v(arr(8,()=>new THREE.Vector4())),wb:v(new V3(1,1,1)),hal:v(new V3()),dead:v(0),crack:v(0),tD:v(null),nf:U.nf}),
       isp:P(S.ISP_F,{t:v(null),tE:v(null),px:v(new THREE.Vector2()),time:U.time,grain:v(1),comp:v(1),sharp:v(1),glitch:v(0)})};
     // malzemeler
-    const su=this.pick(['tAlb','tNrm','tNoise','tLM','tLD','lmR','hasLM','wain','gr','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg','tPrev','tPrevD','prevVP','VP','res','ssrOn','nf']);
+    const su=this.pick(['tAlb','tNrm','tNoise','tLM','tLD','lmR','hasLM','tKR','tKA','kaO','kaOn','wain','gr','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg','tPrev','tPrevD','prevVP','VP','res','ssrOn','nf']);
     this.mStatic=RAW(S.STATIC_V,S.STATIC_F,su,{side:THREE.FrontSide});
     this.dynU=this.pick(['tAlb','tNrm','tNoise','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg','tm']);
     this.mDepth=RAW(S.DEPTH_V(false),S.DEPTH_F,{},{side:THREE.DoubleSide,colorWrite:false});
@@ -50,7 +50,7 @@ export class Gfx{
   dynMat(skin,extra={}){return RAW(S.DYN_V(skin),S.DYN_F,{...this.dynU,amb:{value:Array.from({length:6},()=>new V3(.2,.2,.2))},pk:{value:0},vm:{value:0},heat:{value:0},wetB:{value:0},tints:{value:Array.from({length:6},()=>new V3(1,1,1))},...(skin?{bones:{value:new Float32Array(S.NB*16)}}:{}),...extra},{side:THREE.DoubleSide});}
   // UV dokulu malzeme. kind: 0 silah, 1 insan, 2 kol
   texMat(tx,kind,skin,extra={}){return RAW(S.TEX_V(skin),S.TEX_F(kind),{...this.dynU,tA:{value:tx.tA},tB:{value:tx.tB},amb:{value:Array.from({length:6},()=>new V3(.2,.2,.2))},pk:{value:0},vm:{value:0},heat:{value:0},tints:{value:Array.from({length:3},()=>new V3(1,1,1))},...(skin?{bones:{value:new Float32Array(S.NB*16)}}:{}),...extra},{side:THREE.DoubleSide});}
-  propMat(tx,dust=1){return RAW(S.PROP_V,S.PROP_F,{...this.pick(['tNoise','lmR','hasLM','gr','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg']),tA:{value:tx.tA},tB:{value:tx.tB},dust:{value:dust}},{side:THREE.DoubleSide});}
+  propMat(tx,dust=1){return RAW(S.PROP_V,S.PROP_F,{...this.pick(['tNoise','lmR','hasLM','tKA','kaO','kaOn','gr','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg']),tA:{value:tx.tA},tB:{value:tx.tB},dust:{value:dust}},{side:THREE.DoubleSide});}
   // webp çifti -> tA (renk+pürüz), tB (normal+metal), mip zinciriyle
   packTex(im,sh,k=1,ust=null){const r=this.r,w=Math.round(im.width/k),h=Math.round(im.height/k);this.pkM||=RAW(S.FS_V,`precision highp float;precision highp int;uniform sampler2D a,y;uniform int k,m;out vec4 o;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*k;ivec2 z=textureSize(a,0);vec4 s=vec4(0.);for(int i=0;i<k*k;i++){ivec2 p=q+ivec2(i%k,i/k);if(m==0)s+=vec4(texelFetch(a,p,0).rgb,texelFetch(y,p+ivec2(0,z.y),0).r);else s+=vec4(texelFetch(y,p,0).r,texelFetch(y,p+ivec2(z.x,0),0).r,texelFetch(y,p+z,0).r,1.);}o=s/float(k*k);}`,{a:{value:null},y:{value:null},k:{value:1},m:{value:0}},{depthTest:false,depthWrite:false});
     const up=b=>{const t=new THREE.Texture(b);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.NearestFilter;t.premultiplyAlpha=false;t.needsUpdate=true;return t;};const ta=up(im),ty=up(sh),u=this.pkM.uniforms;u.a.value=ta;u.y.value=ty;u.k.value=k;const out=[];
@@ -60,7 +60,7 @@ export class Gfx{
   fs(m,rt){this.fsM.material=m;this.r.setRenderTarget(rt);this.r.render(this.fsS,this.fsC);}
   // Gölgelendiricileri aynı anda derletir; yoksa ilk karede tek tek beklenir ve ekran saniyelerce donar.
   async derle(ms){const son=[];for(let i=0;i<ms.length;i+=4){const s=new THREE.Scene();for(const m of ms.slice(i,i+4)){const k=new THREE.Mesh(this.tri,m);k.frustumCulled=false;s.add(k);}son.push(this.r.compileAsync(s,this.fsC));await new Promise(r=>setTimeout(r));}await Promise.all(son);}
-  derleSahneler(){return Promise.all([this.sFx,this.sDecal,this.sView,this.sDyn].map(s=>this.r.compileAsync(s,this.cam)));}
+  derleSahneler(){return Promise.all([this.sFx,this.sDecal,this.sView,this.sDyn,this.sKapi].map(s=>this.r.compileAsync(s,this.cam)));}
   async init(progress){
     const T=buildTextures(this.r,this.q.tex),bos={tA:null,tB:null};this.ornek=[this.propMat(bos),this.texMat(bos,0,false),this.texMat(bos,1,true),this.texMat(bos,2,true),this.dynMat(false),this.depthMat({value:new Float32Array(S.NB*16)})];
     this.derleme=this.derle([this.mStatic,this.mDepth,this.skyMesh.material,this.mGlass,...this.ornek,...Object.values(this.P)]);await this.derle(T.mats);
@@ -91,6 +91,7 @@ export class Gfx{
     this.U.res.value.set(w,h);this.asp=w/h;const L=this.P.lens.uniforms;L.asp.value.set(w/h,1);const K=L.lens.value.x,ov=L.lens.value.y;this.tanX=Math.tan(K)*ov;this.cam.aspect=w/h;this.cam.fov=2*Math.atan(this.tanX/this.cam.aspect)*180/Math.PI;this.baseFov=this.cam.fov;this.cam.updateProjectionMatrix();
   }
   setLevel(lv){ // lv: maps.js çıktısı
+    this.U.kaOn.value=0;this.kapiK=null;
     for(const s of [this.sStatic,this.sGlass])while(s.children.length){const c=s.children[0];s.remove(c);if(c.geometry)c.geometry.dispose();}
     if(this.lv&&this.lv!==lv){this.lv.built.geo.dispose();}this.lv=lv;const U=this.U,b=lv.built;
     for(const [st,ct] of b.groups){const g=new THREE.BufferGeometry();for(const k in b.geo.attributes)g.setAttribute(k,b.geo.attributes[k]);g.setIndex(new THREE.BufferAttribute(b.geo.index.array.slice(st,st+ct),1));
@@ -106,13 +107,15 @@ export class Gfx{
     // statik güneş gölgesi
     const c=this.sunCam,bb=new THREE.Box3(new V3(...lv.bounds[0]),new V3(...lv.bounds[1])),ctr=bb.getCenter(new V3());c.position.copy(ctr).addScaledVector(U.sunDir.value,70);c.up.set(0,1,0);c.lookAt(ctr);c.updateMatrixWorld();const inv=c.matrixWorld.clone().invert(),t=new V3();let X=0,Y=0,Z0=1e9,Z1=-1e9;for(let i=0;i<8;i++){t.set(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).applyMatrix4(inv);X=Math.max(X,Math.abs(t.x));Y=Math.max(Y,Math.abs(t.y));Z0=Math.min(Z0,-t.z);Z1=Math.max(Z1,-t.z);}
     c.left=-X;c.right=X;c.top=Y;c.bottom=-Y;c.near=Math.max(.1,Z0-2);c.far=Z1+2;c.updateProjectionMatrix();U.sunM.value.copy(BIAS).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-    this.r.setRenderTarget(this.rtSun);this.r.clear();if(lv.sun.col[1]>0){this.sStatic.overrideMaterial=this.mDepth;this.r.render(this.sStatic,c);this.sStatic.overrideMaterial=null;}
+    this.gunesCiz();
     this.r.setRenderTarget(this.rtSun2);this.r.clear();this.r.setRenderTarget(this.rtFl);this.r.clear();this.first=true;
   }
-  setBake(lm,ld,range,probes){const U=this.U;for(const [k,v] of [['tLM',lm],['tLD',ld]]){const o=U[k].value;if(o&&o!==v)o.dispose();}U.tLM.value=lm;U.tLD.value=ld;U.lmR.value=range;U.hasLM.value=1;this.probes=probes;}
+  // sabit güneş gölgesi; ek: duran kapı kanatları
+  gunesCiz(ek=[]){const r=this.r;r.setRenderTarget(this.rtSun);r.clear();if(this.lv.sun.col[1]>0){this.sStatic.overrideMaterial=this.mDepth;r.render(this.sStatic,this.sunCam);this.sStatic.overrideMaterial=null;if(ek.length){const P=ek.map(m=>m.parent),s=this.sEk||(this.sEk=new THREE.Scene());ek.forEach(m=>s.add(m));r.render(s,this.sunCam);ek.forEach((m,i)=>P[i].add(m));}}r.setRenderTarget(null);}
+  setBake(lm,ld,range,probes,kr){this.kapiVar=!!kr;const U=this.U;for(const [k,v] of [['tLM',lm],['tLD',ld],['tKR',kr||null]]){const o=U[k].value;if(o&&o!==v)o.dispose();}U.tLM.value=lm;U.tLD.value=ld;U.lmR.value=range;U.hasLM.value=1;this.probes=probes;}
   // ışık sondası ızgarasından 6 yönlü ortam
-  ambient(p,out){const g=this.probes;if(!g){for(const a of out)a.set(.25,.25,.25);return;}const f=(x,o,s,n)=>Math.max(0,Math.min(n-1.001,(x-o)/s));const x=f(p.x,g.o[0],g.s[0],g.n[0]),y=f(p.y,g.o[1],g.s[1],g.n[1]),z=f(p.z,g.o[2],g.s[2],g.n[2]);const ix=x|0,iy=y|0,iz=z|0,fx=x-ix,fy=y-iy,fz=z-iz;
-    for(let k=0;k<6;k++)out[k].set(0,0,0);let W=0;for(let i=0;i<8;i++){const a=ix+(i&1),b=iy+(i>>1&1),c=iz+(i>>2);const id=(a+g.n[0]*(b+g.n[1]*c))*6*3;let w=(i&1?fx:1-fx)*(i&2?fy:1-fy)*(i&4?fz:1-fz)+1e-4;const d=g.d;if(d[id]<0)continue;W+=w;for(let k=0;k<6;k++){out[k].x+=d[id+k*3]*w;out[k].y+=d[id+k*3+1]*w;out[k].z+=d[id+k*3+2]*w;}}
+  ambient(p,out){const g=this.probes;if(!g){for(const a of out)a.set(.25,.25,.25);return;}const kk=g.k&&this.kapiK?this.kapiK(p):0;const f=(x,o,s,n)=>Math.max(0,Math.min(n-1.001,(x-o)/s));const x=f(p.x,g.o[0],g.s[0],g.n[0]),y=f(p.y,g.o[1],g.s[1],g.n[1]),z=f(p.z,g.o[2],g.s[2],g.n[2]);const ix=x|0,iy=y|0,iz=z|0,fx=x-ix,fy=y-iy,fz=z-iz;
+    for(let k=0;k<6;k++)out[k].set(0,0,0);let W=0;for(let i=0;i<8;i++){const a=ix+(i&1),b=iy+(i>>1&1),c=iz+(i>>2);const id=(a+g.n[0]*(b+g.n[1]*c))*6*3;let w=(i&1?fx:1-fx)*(i&2?fy:1-fy)*(i&4?fz:1-fz)+1e-4;const d=g.d;if(d[id]<0)continue;W+=w;const ku=id/3;for(let k=0;k<6;k++){const q=kk>0?w*(1+(Math.max(.2,g.k[ku+k])-1)*kk):w;out[k].x+=d[id+k*3]*q;out[k].y+=d[id+k*3+1]*q;out[k].z+=d[id+k*3+2]*q;}}
     if(W>0)for(let k=0;k<6;k++)out[k].multiplyScalar(1/W);}
   probeIdx(p){const b=this.lv.boxes;const k=b.findIndex(q=>p.x>q.min[0]&&p.z>q.min[2]&&p.x<q.max[0]&&p.z<q.max[2]);return k<0?0:k;}
   captureEnv(){ // her oda için sekizyüzlü yansıma haritası
@@ -134,7 +137,7 @@ export class Gfx{
     if(this.lv.sun.col[1]>0&&ss.children.length){const s=this.sunCam2,p=U.camPos.value;s.position.copy(p).addScaledVector(U.sunDir.value,38);s.lookAt(p);s.updateMatrixWorld();U.sunM2.value.copy(BIAS).multiply(s.projectionMatrix).multiply(s.matrixWorldInverse);r.setRenderTarget(this.rtSun2);r.clear();r.render(ss,s);}
     if(U.flOn.value>.01){const f=this.flCam;f.position.copy(U.flP.value);const t=U.flP.value.clone().add(U.flD.value);f.lookAt(t);f.updateMatrixWorld();U.flM.value.copy(BIAS).multiply(f.projectionMatrix).multiply(f.matrixWorldInverse);r.setRenderTarget(this.rtFl);r.clear();this.sStatic.overrideMaterial=this.mDepth;r.render(this.sStatic,f);this.sStatic.overrideMaterial=null;const hs=this.selfShadow;if(hs)hs.visible=false;r.render(ss,f);if(hs)hs.visible=true;}
     const A=this.rtS[this.par],B=this.rtS[1-this.par];U.tPrev.value=B.texture;U.tPrevD.value=B.depthTexture;U.ssrOn.value=this.first||!this.q.ssr?0:1;
-    r.setRenderTarget(A);r.setClearColor(0,1);r.clear();r.render(this.sStatic,c);r.render(this.sDecal,c);if(this.sDyn.children.length)r.render(this.sDyn,c);r.render(this.sView,c);r.render(this.sSky,c);r.render(this.sGlass,c);r.render(this.sFx,c);
+    r.setRenderTarget(A);r.setClearColor(0,1);r.clear();r.render(this.sStatic,c);r.render(this.sKapi,c);r.render(this.sDecal,c);if(this.sDyn.children.length)r.render(this.sDyn,c);r.render(this.sView,c);r.render(this.sSky,c);r.render(this.sGlass,c);r.render(this.sFx,c);
     const P=this.P,D=A.depthTexture,w=this.w,h=this.h;
     P.ao.uniforms.tD.value=D;P.ao.uniforms.px.value.set(1/w,1/h);P.ao.uniforms.pj.value.set(this.tanX,this.tanX/this.asp,0,0);this.fs(P.ao,this.rtAO);P.aob.uniforms.tA.value=this.rtAO.texture;P.aob.uniforms.tD.value=D;P.aob.uniforms.px.value.set(2/w,2/h);this.fs(P.aob,this.rtAO2);
     P.vol.uniforms.tD.value=D;this.fs(P.vol,this.rtV);

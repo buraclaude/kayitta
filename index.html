@@ -163,7 +163,22 @@ window.DIL=(()=>{const EN={"Kayıtta: gövde kamerası oyunu":"Kayıtta: a body 
 "Teslim olanı kelepçele":"Cuff a suspect",
 "Yanında Bağır tuşu":"Shout button, up close",
 "V ile bağır, silahını attır. Teslim olanın yanında V kelepçeler.":"Press V to shout at them to drop the gun. Next to someone who surrendered, V cuffs them.",
-"Bağır düğmesi silahını attırır. Teslim olanın yanında aynı düğme kelepçeler.":"Shout makes them drop the gun. Next to someone who surrendered, the same button cuffs them."};
+"Bağır düğmesi silahını attırır. Teslim olanın yanında aynı düğme kelepçeler.":"Shout makes them drop the gun. Next to someone who surrendered, the same button cuffs them.",
+"Arala":"Crack open",
+"Kapat":"Close",
+"Tekmele":"Kick",
+"Boşluk":"Space",
+"Boşluk basılı":"Hold Space",
+"Kapıyı arala / kapat":"Crack or close a door",
+"Kapıyı yavaşça aç":"Ease a door open",
+"Kapıyı tekmele":"Kick a door in",
+"Yanında Arala tuşu":"Crack open button, up close",
+"Arala tuşunu basılı tut":"Hold Crack open",
+"Kapı aralandı":"Door cracked open",
+"Boşluk kapıyı aralar, basılı tutarsan yavaşça açar. X tekmeler.":"Space cracks a door open, hold it to ease the door open. X kicks it.",
+"Arala düğmesine dokun, kapı aralanır. Basılı tutarsan yavaşça açılır.":"Tap Crack open for a gap. Hold it to ease the door open.",
+"Kapı kırılarak açıldı":"Door kicked in",
+"Kapı arkasındaki kişiye çarptı":"Door hit someone behind it"};
 let s={};try{s=JSON.parse(localStorage.getItem('kayitta')||'{}')||{};}catch(e){}
 const u=new URLSearchParams(location.search).get('lang'),b=(navigator.languages||[navigator.language||'']).some(l=>/^(tr|az)\b/i.test(l))?'tr':'en';
 const D={EN,dil:[u,s.dil,b].find(x=>x==='tr'||x==='en'),eksik:new Set(),
@@ -193,7 +208,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 #radio b{display:block;font:600 12px/1.6 var(--mono);opacity:.75}
 #ammo{position:fixed;right:26px;bottom:max(24px,env(safe-area-inset-bottom));z-index:4;text-align:right;font-weight:600;font-size:26px;line-height:1.1;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .25s;pointer-events:none}
 #ammo span{display:block;font:500 13px/1.7 var(--mono);opacity:.8}
-#is{position:fixed;left:50%;top:60%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .15s;pointer-events:none}#is kbd{font:600 14px/1 var(--mono);background:var(--ink);color:#12130f;padding:7px 9px;text-shadow:none}
+#is,#ks{position:fixed;left:50%;top:60%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .15s;pointer-events:none}#is kbd,#ks kbd{font:600 14px/1 var(--mono);background:var(--ink);color:#12130f;padding:7px 9px;text-shadow:none}#ks{top:66%;font-size:17px;gap:9px}#ks kbd{font-size:12px;padding:6px 8px}#ks span+kbd{margin-left:12px}#ks.acik .tk{display:none}#is.show~#ks{opacity:0!important}
 .show{opacity:1!important}
 /* yükleme */
 #load{background:linear-gradient(to top,rgba(8,9,8,.95),rgba(8,9,8,.55) 45%,rgba(8,9,8,.25));display:grid;place-content:end start;padding:clamp(24px,6vw,72px);gap:18px;z-index:9}
@@ -233,7 +248,7 @@ input[type=range]{width:190px;accent-color:var(--ink)}
 #touch button{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;background:rgba(20,21,19,.42);border:1px solid rgba(241,237,227,.4);font-size:14px;font-weight:600;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch button.hot,#touch button:active{background:rgba(241,237,227,.35)}
 #touch #bag.hot{background:rgba(241,237,227,.94);color:#14130f;text-shadow:none}
-#touch [data-k=fire]{right:calc(26px + var(--sr));bottom:calc(78px + var(--sb));width:88px;height:88px}#touch [data-k=ads]{right:calc(128px + var(--sr));bottom:calc(30px + var(--sb));width:66px;height:66px}#touch [data-k=reload]{right:calc(128px + var(--sr));bottom:calc(110px + var(--sb));width:62px;height:62px}#touch [data-k=crouch]{right:calc(26px + var(--sr));bottom:calc(8px + var(--sb));width:62px;height:62px}#touch [data-k=light]{right:calc(26px + var(--sr));bottom:calc(176px + var(--sb));width:62px;height:62px}#touch [data-k=next]{right:calc(100px + var(--sr));bottom:calc(184px + var(--sb));width:62px;height:62px}#touch [data-k=nade]{right:calc(208px + var(--sr));bottom:calc(14px + var(--sb));width:62px;height:62px}#touch [data-k=shout]{right:calc(208px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px}#touch [data-k=pause]{left:calc(16px + var(--sl));top:calc(14px + var(--st));width:50px;height:50px}
+#touch [data-k=fire]{right:calc(26px + var(--sr));bottom:calc(78px + var(--sb));width:88px;height:88px}#touch [data-k=ads]{right:calc(128px + var(--sr));bottom:calc(30px + var(--sb));width:66px;height:66px}#touch [data-k=reload]{right:calc(128px + var(--sr));bottom:calc(110px + var(--sb));width:62px;height:62px}#touch [data-k=crouch]{right:calc(26px + var(--sr));bottom:calc(8px + var(--sb));width:62px;height:62px}#touch [data-k=light]{right:calc(26px + var(--sr));bottom:calc(176px + var(--sb));width:62px;height:62px}#touch [data-k=next]{right:calc(100px + var(--sr));bottom:calc(184px + var(--sb));width:62px;height:62px}#touch [data-k=nade]{right:calc(208px + var(--sr));bottom:calc(14px + var(--sb));width:62px;height:62px}#touch [data-k=shout]{right:calc(208px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px}#touch [data-k=door],#touch [data-k=kick]{display:none;right:calc(288px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px;font-size:13px;background:rgba(241,237,227,.94);color:#14130f;text-shadow:none}#touch [data-k=kick]{bottom:calc(14px + var(--sb))}#touch.kapi [data-k=door],#touch.kapi [data-k=kick]{display:block}#touch.acik [data-k=kick]{display:none}#touch [data-k=pause]{left:calc(16px + var(--sl));top:calc(14px + var(--st));width:50px;height:50px}
 #joy{position:absolute;left:calc(34px + var(--sl));bottom:calc(36px + var(--sb));width:128px;height:128px;border-radius:50%;border:1px solid rgba(241,237,227,.3)}#joy i{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(241,237,227,.35)}
 #touch span{position:absolute;top:46%;font-size:19px;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .4s}#touch.ilk span{opacity:1}#touch.ilk span.tamam{opacity:0}#ip1{left:calc(34px + var(--sl))}#ip2{left:52%}
 /* telefon: dik tutulsa da oyun yatay çizilir; ekran döndürme kilidi ve uygulama içi tarayıcılar için */
@@ -249,7 +264,7 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
 @media (max-width:760px) and (orientation:portrait){#yuk{flex-basis:100%;min-height:1.5em}#maps{grid-template-columns:repeat(3,58vw);overflow-x:auto;padding-top:6px;scrollbar-width:none}.cols{grid-template-columns:minmax(0,1fr)}#osd{font-size:11px;right:12px}.opts{gap:10px 20px}.low{gap:14px}}
 @media (max-height:560px){#menu h1{font-size:52px}.clip img{aspect-ratio:16/5}.low{gap:10px}.pan h2{font-size:38px;margin-bottom:12px}}
 @media (max-height:430px) and (orientation:landscape){#menu{padding-top:12px;padding-bottom:max(12px,calc(4px + var(--sb)));overflow-y:auto}#menu h1{font-size:42px;margin-bottom:.2em}.clip small{display:none}.clip b{font-size:18px;margin-top:5px}.clip img{aspect-ratio:16/4.4}#maps{max-width:none}.opts{gap:8px 18px}.seg button{padding:8px 8px;font-size:16px}.pan{padding-top:18px;padding-bottom:18px}}
-@media (max-height:345px) and (orientation:landscape){#touch [data-k=fire]{right:calc(22px + var(--sr));bottom:calc(62px + var(--sb)*.5);width:80px;height:80px}#touch [data-k=ads]{right:calc(112px + var(--sr));bottom:calc(24px + var(--sb)*.5);width:60px;height:60px}#touch [data-k=reload]{right:calc(112px + var(--sr));bottom:calc(90px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=crouch]{right:calc(22px + var(--sr));bottom:calc(4px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=light]{right:calc(22px + var(--sr));bottom:calc(148px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=next]{right:calc(88px + var(--sr));bottom:calc(150px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=nade]{right:calc(182px + var(--sr));bottom:calc(8px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=shout]{right:calc(178px + var(--sr));bottom:calc(74px + var(--sb)*.5);width:62px;height:62px;font-size:13px}#joy{bottom:calc(16px + var(--sb)*.5)}#menu h1{font-size:34px}.clip img{aspect-ratio:16/3.4}.low{gap:7px}.go{min-height:46px;padding:9px 20px 9px 16px}.pan h2{font-size:32px;margin-bottom:8px}}
+@media (max-height:345px) and (orientation:landscape){#touch [data-k=fire]{right:calc(22px + var(--sr));bottom:calc(62px + var(--sb)*.5);width:80px;height:80px}#touch [data-k=ads]{right:calc(112px + var(--sr));bottom:calc(24px + var(--sb)*.5);width:60px;height:60px}#touch [data-k=reload]{right:calc(112px + var(--sr));bottom:calc(90px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=crouch]{right:calc(22px + var(--sr));bottom:calc(4px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=light]{right:calc(22px + var(--sr));bottom:calc(148px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=next]{right:calc(88px + var(--sr));bottom:calc(150px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=nade]{right:calc(182px + var(--sr));bottom:calc(8px + var(--sb)*.5);width:54px;height:54px}#touch [data-k=shout]{right:calc(178px + var(--sr));bottom:calc(74px + var(--sb)*.5);width:62px;height:62px;font-size:13px}#touch [data-k=door]{right:calc(252px + var(--sr));bottom:calc(74px + var(--sb)*.5);width:62px;height:62px;font-size:12px}#touch [data-k=kick]{right:calc(252px + var(--sr));bottom:calc(6px + var(--sb)*.5);width:62px;height:62px;font-size:12px}#joy{bottom:calc(16px + var(--sb)*.5)}#menu h1{font-size:34px}.clip img{aspect-ratio:16/3.4}.low{gap:7px}.go{min-height:46px;padding:9px 20px 9px 16px}.pan h2{font-size:32px;margin-bottom:8px}}
 @media (prefers-reduced-motion:reduce){#osd i{animation:none}.scr{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
@@ -267,8 +282,9 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
 <div id="radio" role="status"></div>
 <div id="ammo"></div>
 <div id="is"><kbd>V</kbd><span>Kelepçele</span></div>
+<div id="ks"><kbd>Boşluk</kbd><span id="ks1">Arala</span><kbd class="tk">X</kbd><span class="tk">Tekmele</span></div>
 <div id="touch"><div id="joy"><i></i></div>
-<button data-k="fire">Ateş</button><button data-k="ads">Nişan</button><button data-k="reload">Doldur</button><button data-k="crouch">Çömel</button><button data-k="light">Fener</button><button data-k="next">Silah</button><button data-k="nade">Flaş</button><button data-k="shout" id="bag">Bağır</button><button data-k="pause">Dur</button><span id="ip1">Sürükle: yürü</span><span id="ip2">Sürükle: bak</span></div>
+<button data-k="fire">Ateş</button><button data-k="ads">Nişan</button><button data-k="reload">Doldur</button><button data-k="crouch">Çömel</button><button data-k="light">Fener</button><button data-k="next">Silah</button><button data-k="nade">Flaş</button><button data-k="shout" id="bag">Bağır</button><button data-k="door" id="kb1">Arala</button><button data-k="kick">Tekmele</button><button data-k="pause">Dur</button><span id="ip1">Sürükle: yürü</span><span id="ip2">Sürükle: bak</span></div>
 
 <section id="load" class="scr"><h1>Kayıtta</h1><div id="bar"><i></i></div><p id="ltx">Kamera açılıyor</p></section>
 
