@@ -6,7 +6,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(x,a,b)=>Math.max(a,Math.min(
 export class Player{
   constructor(game){this.game=game;this.G=game.G;this.vm=new ViewModel(this.G);this.vm.init();this.pos=V();this.vel=V();this.inv=['ak','m4','pompali','tabanca'];
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));this.lz=new THREE.Points(g,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,uniforms:{s:{value:6},k:{value:8}},vertexShader:'in vec3 position;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform float s;void main(){vec4 p=viewMatrix*modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(s*.02/max(.3,-p.z)+3.,3.,16.);}',fragmentShader:'precision highp float;uniform float k;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);o=vec4(vec3(1.,.05,.03)*(exp(-r*7.)*k+exp(-r*2.5)*k*.12)*step(r,1.),0.);}'}));this.lz.frustumCulled=false;this.lz.visible=false;this.G.sFx.add(this.lz);}
-  reset(st,load='ak'){this.pos.set(st.p[0],0,st.p[2]);this.vel.set(0,0,0);this.aY=this.cY=st.yaw;this.aP=this.cP=0;this.hp=100;this.dead=false;this.dt=0;this.h=1.46;this.crouch=0;this.crT=false;this.lean=0;this.ph=0;this.ads=false;this.fl=false;this.laser=false;this.flick=1;this.stam=1;this.speed=0;this.hurtT=0;this.recP=0;this.kp=V();this.kv=V();this.sh=V();this.sv=V();this.fireT=0;this.t=0;this.lit=1;this.hot=0;this.blood=0;this.sup=0;this.stepD=0;this.nades=3;
+  reset(st,load='ak'){this.pos.set(st.p[0],0,st.p[2]);this.vel.set(0,0,0);this.aY=this.cY=st.yaw;this.aP=this.cP=0;this.hp=100;this.dead=false;this.dt=0;this.h=1.46;this.crouch=0;this.crT=false;this.lean=0;this.ph=0;this.ads=false;this.fl=false;this.laser=false;this.flick=1;this.stam=1;this.speed=0;this.hurtT=0;this.recP=0;this.kp=V();this.kv=V();this.sh=V();this.sv=V();this.fireT=0;this.t=0;this.lit=1;this.hot=0;this.blood=0;this.sup=0;this.stepD=0;this.nades=3;this.mesgul=0;
     this.am={};for(const k in GUNS){const D=GUNS[k];this.am[k]=D.pump?{n:D.mag,res:D.res}:{n:D.mag+1,mags:Array(Math.round(D.res/D.mag)).fill(D.mag)};}
     this.equip(load,true);if(!this.fig){this.fig=new Human(this.G,0,'ak',true);const b=this.fig;this.G.selfShadow={get visible(){return b.sh.visible;},set visible(v){b.sh.visible=b.gs.visible=v;}};}
     this.angP=[this.cY,this.cP];this.G.first=true;}
@@ -15,7 +15,7 @@ export class Player{
   eye(o=V()){return o.copy(this.G.cam.position);}
   body(o=V()){return o.set(this.pos.x,this.h-.30,this.pos.z);}
   equip(id,now){if(this.id===id&&!now)return;this.id=id;this.vm.equip(id);if(now)this.vm.low=.9;this.wantR=false;this.sw=.45;if(!now)this.game.audio.play('cloth',{g:.8,rv:.1});}
-  reload(){const a=this.a,D=this.D;if(this.vm.rl||this.dead)return;if(D.pump){if(a.n<D.mag&&a.res>0){this.vm.startReload('shell');this.wantR=true;}return;}if(!a.mags.length||a.n>D.mag)return;this.vm.startReload(a.n?'tac':'empty');this.game.audio.play('cloth',{g:.6,rv:.1});}
+  reload(){const a=this.a,D=this.D;if(this.vm.rl||this.dead||this.mesgul>0)return;if(D.pump){if(a.n<D.mag&&a.res>0){this.vm.startReload('shell');this.wantR=true;}return;}if(!a.mags.length||a.n>D.mag)return;this.vm.startReload(a.n?'tac':'empty');this.game.audio.play('cloth',{g:.6,rv:.1});}
   ammoText(){const a=this.a,D=this.D,f=a.n/D.mag;const w=a.n<=0?'BOŞ':f>=.97?'DOLU':f>.6?'YARIDAN FAZLA':f>.4?'YARISI':f>.17?'YARIDAN AZ':'BİTMEK ÜZERE';return D.pump?[DIL.t(w),DIL.t('{0} fişek',a.res)]:[DIL.t(w),DIL.t('{0} şarjör',a.mags.length)];}
   kickCam(p,y,r){this.kv.x+=p;this.kv.y+=y;this.kv.z+=r;}
   hurt(d,dir,big){if(this.dead)return;this.hp-=d;this.hurtT=0;this.blood=Math.min(1,this.blood+d*.013);const y=Math.atan2(-dir.x,-dir.z)-this.cY;this.kickCam(R(2,4)*(1+d*.02),Math.sin(y)*4,Math.cos(y)*R(-5,5)+Math.sin(y)*5);this.aP+=R(-.03,.05);this.aY+=R(-.05,.05);this.G.state.glitch=Math.min(1,this.G.state.glitch+.45);this.game.audio.play('flesh',{g:1.4,rv:.1});this.game.audio.play('grunt',{g:.55,rv:.2});this.game.audio.deafen(.10);if(this.hp<=0){this.dead=true;this.dt=0;this.dvy=0;this.dy=this.h;this.dr=Math.random()<.5?-1:1;this.dy0=this.cY;this.game.onDeath();}}
@@ -27,6 +27,7 @@ export class Player{
     g.audio.shot(D.snd);}
   update(dt,inp){const G=this.G,g=this.game,c=G.cam,W=g.W,vm=this.vm,D=this.D;this.t+=dt;const st=G.state;
     if(this.dead)return this.deadUp(dt);
+    if(this.mesgul>0){this.mesgul-=dt;vm.low=Math.max(vm.low,cl((1.1-this.mesgul)*6,0,1));inp.fireP=false;}
     this.hurtT+=dt;if(this.hurtT>6&&this.hp<100)this.hp=Math.min(100,this.hp+dt*7);this.blood=Math.max(0,Math.min(this.blood,1)-dt*(this.hurtT>4?.09:.02));this.hot=Math.max(0,this.hot-dt*.6);this.sup=Math.max(0,this.sup-dt*.7);
     // bakış
     const ads=this.ads=inp.ads&&!vm.rl&&!this.sprint&&this.sw<=0;this.sw-=dt;const z=1-.42*vm.aim;this.aY-=inp.mx*z;this.aP=cl(this.aP-inp.my*z,-1.32,1.32);inp.mx=inp.my=0;
