@@ -12,7 +12,7 @@ export class Kapilar{
     for(const q of k.kanat){const m=new THREE.Mesh(q.geo,this.malzeme(q.L,k.h)),sh=new THREE.Mesh(q.geo,this.G.mDepth),p=V(q.x,0,q.z).applyMatrix4(k.m);m.position.copy(p);sh.position.copy(p);this.G.sKapi.add(m);this.G.sShadow.add(sh);
       const l={D,m,sh,hx:p.x,hz:p.z,sx:q.sx,L:q.L,h:k.h,kutu:q.kutu,f:0,cf:1,sf:0,layer:k.metal?L.METALP:L.WOOD,iz:[],x0:q.sx<0?.005:-q.L+.005,x1:q.sx<0?q.L-.005:-.005};D.kan.push(l);this.K.push(l);}
     return D;}
-  malzeme(L,h){const U=this.G.U,u={};for(const k of ['tAlb','tNrm','tNoise','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','time','fr','tEnv','pPos','pMin','pMax','envAvg','gr'])u[k]=U[k];
+  malzeme(L,h){const U=this.G.U,u={};for(const k of ['tAlb','tNrm','tNoise','skyZ','skyH','skyG','skyP','tSun','tSun2','tFl','sunM','sunM2','flM','sunDir','sunCol','flP','flD','flC','flOn','camPos','ptP','ptC','dfP','dfD','dfM','time','fr','tEnv','pPos','pMin','pMax','envAvg','gr'])u[k]=U[k];
     return new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:S.KAPI_V,fragmentShader:S.KAPI_F,side:THREE.FrontSide,uniforms:{...u,amb:{value:Array.from({length:24},()=>V(.2,.2,.2))},pk2:{value:[0,0]},boy:{value:new THREE.Vector2(L,h)}}});}
   sok(){for(const l of this.K){this.G.sKapi.remove(l.m);this.G.sShadow.remove(l.sh);l.m.material.dispose();l.m.geometry.dispose();}this.K=[];this.D=[];this.W.K=null;if(this.dok)this.dok.dispose();this.G.U.kaOn.value=0;}
   // kanadı açısına göre yerleştir

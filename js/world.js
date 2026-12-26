@@ -35,10 +35,12 @@ export class World{
       if(!this.K||kapisiz||tur||!this.K.kisi(p,r,h))break;}
     p.x=Math.max(this.min[0]+r,Math.min(this.max[0]-r,p.x));p.z=Math.max(this.min[1]+r,Math.min(this.max[1]-r,p.z));return p;}
   // küre itme (ragdoll): önce taban
-  ball(p,r,f=.6,old){let hit=false;if(p.y<r){p.y=r;hit=true;}const b=this._b;b.min.set(p.x-r,p.y-r,p.z-r);b.max.set(p.x+r,p.y+r,p.z+r);const c=this._c,o=this._t;let best=0,nx=0,ny=0,nz=0;this.col.shapecast({intersectsBounds:q=>q.intersectsBox(b),intersectsTriangle:t=>{t.closestPointToPoint(p,c);const d=c.distanceTo(p);if(d<r&&r-d>best){best=r-d;const k=d>1e-5?1/d:0;nx=(p.x-c.x)*k;ny=(p.y-c.y)*k;nz=(p.z-c.z)*k;}return false;}});if(best>0){p.x+=nx*best;p.y+=ny*best;p.z+=nz*best;hit=true;}if(this.K&&this.K.kure(p,r))hit=true;if(hit&&old){old.x+=(p.x-old.x)*f;old.z+=(p.z-old.z)*f;old.y+=(p.y-old.y)*.35;}return hit;}
+  // çukur (ray hattı): taban sıfırın altında
+  taban(p){const C=this.lv.cukur;if(C)for(const c of C)if(p.x>c[0]&&p.z>c[1]&&p.x<c[2]&&p.z<c[3])return c[4];return 0;}
+  ball(p,r,f=.6,old){let hit=false;if(p.y<r){const t=this.taban(p);if(p.y<r+t){p.y=r+t;hit=true;}}const b=this._b;b.min.set(p.x-r,p.y-r,p.z-r);b.max.set(p.x+r,p.y+r,p.z+r);const c=this._c,o=this._t;let best=0,nx=0,ny=0,nz=0;this.col.shapecast({intersectsBounds:q=>q.intersectsBox(b),intersectsTriangle:t=>{t.closestPointToPoint(p,c);const d=c.distanceTo(p);if(d<r&&r-d>best){best=r-d;const k=d>1e-5?1/d:0;nx=(p.x-c.x)*k;ny=(p.y-c.y)*k;nz=(p.z-c.z)*k;}return false;}});if(best>0){p.x+=nx*best;p.y+=ny*best;p.z+=nz*best;hit=true;}if(this.K&&this.K.kure(p,r))hit=true;if(hit&&old){old.x+=(p.x-old.x)*f;old.z+=(p.z-old.z)*f;old.y+=(p.y-old.y)*.35;}return hit;}
   // ---------- yürüme ızgarası
   nav(){const S=this.cs=.35,[x0,z0]=this.min,nx=this.nx=Math.floor((this.max[0]-x0)/S),nz=this.nz=Math.floor((this.max[1]-z0)/S);const B=this.block=new Uint8Array(nx*nz);const b=new THREE.Box3(),I=new THREE.Matrix4();
-    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+(i+.5)*S,z=z0+(j+.5)*S,r=.27;b.min.set(x-r,.25,z-r);b.max.set(x+r,1.7,z+r);if(this.col.intersectsBox(b,I))B[j*nx+i]=1;}
+    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+(i+.5)*S,z=z0+(j+.5)*S,r=.27;b.min.set(x-r,.22,z-r);b.max.set(x+r,1.7,z+r);if(this.col.intersectsBox(b,I)||this.lv.cukur&&this.taban({x,z})<0)B[j*nx+i]=1;}
     // oyuncunun ulaşabildiği bileşen
     const st=this.lv.start.p;this.reach=new Uint8Array(nx*nz);let s=this.cell(st[0],st[2]);s=this.freeNear(s,true);const q=[s];this.reach[s]=1;while(q.length){const c=q.pop(),i=c%nx,j=c/nx|0;for(const [a,e] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+e;if(u<0||v<0||u>=nx||v>=nz)continue;const k=v*nx+u;if(!B[k]&&!this.reach[k]){this.reach[k]=1;q.push(k);}}}
     this.cost=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let c=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const a=i+u,e=j+v;if(a<0||e<0||a>=nx||e>=nz||B[e*nx+a])c+=.18;}this.cost[j*nx+i]=c;}

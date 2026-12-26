@@ -2,6 +2,7 @@ import {Builder,hex} from './geo.js';
 import {L} from './textures.js';
 import * as P from './props.js';
 import {otopark,daire} from './maps2.js';
+import {metro} from './maps3.js';
 const {mat,paint}=P;
 
 const at=(b,x,y,z,ry,f)=>b.at(x,y,z,ry,f);
@@ -109,6 +110,6 @@ function sanatoryum(){
     spots:[[2,4.5],[6.5,6.5],[11,6.5],[15.8,4.5],[14,9.8],[19,8.8],[24,9.8],[29,3],[33,9.5],[32.6,4],[37,3],[42,6.5],[40.5,9.8],[3,12.8],[12,12.4],[33,13],[41,12],[2,16],[5,24.5],[9.8,21.8],[12.6,16.5],[15.4,16],[17,24.8],[23,17],[23.5,22.5],[30,16.2],[33,20],[37,24],[42,20],[41.8,24.5],[37,16.3]]};
 }
 
-export const MAPS={sanatoryum,otopark,daire};
-export const INFO={sanatoryum:{ad:'Sanatoryum',alt:'Terk edilmiş hastane, öğleden sonra',saat:'15:42'},otopark:{ad:'Otopark −2',alt:'Yeraltı katı, sodyum ışığı, ıslak beton',saat:'23:17'},daire:{ad:'Blok 9',alt:'Elektriği kesik daire, gece baskını',saat:'03:08'}};
+export const MAPS={sanatoryum,otopark,daire,metro};
+export const INFO={sanatoryum:{ad:'Sanatoryum',alt:'Terk edilmiş hastane, öğleden sonra',saat:'15:42'},otopark:{ad:'Otopark −2',alt:'Yeraltı katı, sodyum ışığı, ıslak beton',saat:'23:17'},daire:{ad:'Blok 9',alt:'Elektriği kesik daire, gece baskını',saat:'03:08'},metro:{ad:'Söğütdere',alt:'Kapalı metro istasyonu, son trenden sonra',saat:'00:47'}};
 export function makeMap(id){const m=MAPS[id]();m.built=m.b.finish(m.size,m.dens,m.boxes);m.glass=m.b.glass;m.lamps=m.b.lamps;m.decals=m.b.decals;m.kapilar=m.b.kapilar;for(const k of m.kapilar)for(const l of k.kanat){l.geo=l.b.finish(256,8).geo;l.b=null;}return m;}

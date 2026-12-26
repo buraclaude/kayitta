@@ -9,7 +9,7 @@ const hex=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
 export {hex};
 
 export class Builder{
-  constructor(seed){this.r=rng(seed);this.m=new THREE.Matrix4();this.st=[];this.P=[];this.N=[];this.U=[];this.S=[];this.T=[];this.K=[];this.C=[];this.col=[];this.colK=[];this.glass=[];this.lamps=[];this.decals=[];this.probe=0;this.nm=new THREE.Matrix3();this.models=[];this.kapilar=[];}
+  constructor(seed){this.r=rng(seed);this.m=new THREE.Matrix4();this.st=[];this.P=[];this.N=[];this.U=[];this.S=[];this.T=[];this.K=[];this.C=[];this.col=[];this.colK=[];this.glass=[];this.lamps=[];this.decals=[];this.probe=0;this.nm=new THREE.Matrix3();this.models=[];this.kapilar=[];this.lev=[];}
   // gerçek model yerleştir (yükleme models.js)
   model(n,{x=0,y=0,z=0,ry=0,rx=0,rz=0,s=1,t}={}){const S=Array.isArray(s)?s:[s,s,s];const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(...S));this.models.push({n,m:this.m.clone().multiply(m),t});}
   push(m){this.st.push(this.m.clone());this.m.multiply(m);return this;}
@@ -21,7 +21,7 @@ export class Builder{
     const layer=o.l??0,t=o.t||[1,1,1],fl=o.f||0,sc=1/(TILE_M[LAYERS[layer]]*(o.us||1)),ox=o.ox??0,oy=o.oy??0;
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=fn(us[i],vs[j],i,j);p.set(a[0],a[1],a[2]).applyMatrix4(this.m);n.set(a[3],a[4],a[5]).applyMatrix3(this.nm).normalize();
       this.P.push(p.x,p.y,p.z);this.N.push(n.x,n.y,n.z);if(o.rot)this.U.push(a[7]*sc+oy,a[6]*sc+ox);else this.U.push(a[6]*sc+ox,a[7]*sc+oy);this.S.push(a[8]??us[i],a[9]??vs[j]);
-      this.T.push(t[0],t[1],t[2],o.e||0);this.K.push(layer,this.probe,fl,0);}
+      this.T.push(t[0],t[1],t[2],o.e||0);this.K.push(layer,this.probe,fl,this.acil?1:0);}
     this.C.push({v0,nu,nv,w:Math.max(w,.001),h:Math.max(h,.001),s:o.res||1,flip:!!o.flip});
   }
   // merkez + tam boyut. o: l (katman) t (ton) b (pah) skip:'px nx py ny pz nz' m:{px:{...}} c:çarpışma
@@ -83,10 +83,13 @@ export class Builder{
   pane(x0,y0,x1,y1,brk=0,z=0){this.glass.push({p:[this._w(x0,y0,z),this._w(x1,y0,z),this._w(x1,y1,z),this._w(x0,y1,z)],brk,w:x1-x0,h:y1-y0});}
   pane2(x0,y0,x1,y1,z){this.pane(x0,y0,x1,y1,0,z);}
   _d(x,y,z){return V(x,y,z).transformDirection(this.m);}
-  lamp(x,y,z,w,d,c){this.lamps.push({p:this._w(x,y,z),u:this._d(1,0,0).multiplyScalar(w/2),v:this._d(0,0,1).multiplyScalar(d/2),n:this._d(0,-1,0),c});}
-  lampV(x,y,z,w,h,c){this.lamps.push({p:this._w(x,y,z),u:this._d(1,0,0).multiplyScalar(w/2),v:this._d(0,1,0).multiplyScalar(h/2),n:this._d(0,0,1),c});}
+  lamp(x,y,z,w,d,c){this.lamps.push({p:this._w(x,y,z),u:this._d(1,0,0).multiplyScalar(w/2),v:this._d(0,0,1).multiplyScalar(d/2),n:this._d(0,-1,0),c,ac:!!this.acil});}
+  lampV(x,y,z,w,h,c){this.lamps.push({p:this._w(x,y,z),u:this._d(1,0,0).multiplyScalar(w/2),v:this._d(0,1,0).multiplyScalar(h/2),n:this._d(0,0,1),c,ac:!!this.acil});}
   // çıkartma: yerel z yönüne bakan dörtgen
   decal(x,y,z,w,h,cell,o={}){const n=this._d(o.up?0:0,o.up?1:0,o.up?0:1),u=o.up?this._d(Math.cos(o.a||0),0,Math.sin(o.a||0)):this._d(Math.cos(o.a||0),Math.sin(o.a||0),0);this.decals.push({p:this._w(x,y,z),n,u,w,h,cell});}
+  // levha.js resmi: yerel xy düzleminde, +z'ye bakar
+  levha(x,y,w,h,key,z=0,u0=0,u1=1){this.lev.push({p:[this._w(x-w/2,y-h/2,z),this._w(x+w/2,y-h/2,z),this._w(x+w/2,y+h/2,z),this._w(x-w/2,y+h/2,z)],key,u0,u1});}
+  levhaP(x,y,w,h,key,z,u0,u1){this.levha(x,y,w,h,key,z,u0,u1);}
   finish(size=2048,dens=17,boxes=[]){
     if(boxes.length)for(let i=0;i<this.P.length/3;i++){const x=this.P[i*3]+this.N[i*3]*.15,y=this.P[i*3+1]+this.N[i*3+1]*.15,z=this.P[i*3+2]+this.N[i*3+2]*.15;let k=boxes.findIndex(q=>x>q.min[0]&&y>q.min[1]&&z>q.min[2]&&x<q.max[0]&&y<q.max[1]&&z<q.max[2]);this.K[i*4+1]=k<0?0:k;}
     // ışık haritası paketleme

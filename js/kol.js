@@ -1,7 +1,7 @@
 // Oyun kolu (Xbox, PlayStation): okuma, menüde gezinme, titreşim ve tuş adları
 const E=id=>document.getElementById(id),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const NO={a:0,b:1,x:2,y:3,l1:4,r1:5,l2:6,r2:7,menu:9,l3:10,r3:11,ust:12,alt:13,sol:14,sag:15}; // "standard" dizilim
-const AD={xbox:{a:'A',b:'B',x:'X',y:'Y',l1:'LB',r1:'RB',l2:'LT',r2:'RT',l3:'LS',r3:'RS',menu:'Menü'},ps:{a:'✕',b:'○',x:'□',y:'△',l1:'L1',r1:'R1',l2:'L2',r2:'R2',l3:'L3',r3:'R3',menu:'Options'}};
+const NO={a:0,b:1,x:2,y:3,l1:4,r1:5,l2:6,r2:7,view:8,menu:9,l3:10,r3:11,ust:12,alt:13,sol:14,sag:15}; // "standard" dizilim
+const AD={xbox:{a:'A',b:'B',x:'X',y:'Y',l1:'LB',r1:'RB',l2:'LT',r2:'RT',l3:'LS',r3:'RS',view:'View',menu:'Menü'},ps:{a:'✕',b:'○',x:'□',y:'△',l1:'L1',r1:'R1',l2:'L2',r2:'R2',l3:'L3',r3:'R3',view:'Create',menu:'Options'}};
 const cubuk=(x=0,y=0,olu)=>{const m=Math.hypot(x,y);if(m<=olu)return {x:0,y:0,m:0};const k=Math.min(1,(m-olu)/(.96-olu));return {x:x/m*k,y:y/m*k,m:k};};
 // PlayStation simgeleri yazının yanında küçük kalır; ayrı parçada büyütülür
 export const yaz=(e,t)=>e.replaceChildren(...String(t).split(/([✕○□△])/).filter(Boolean).map(x=>{if(!/^[✕○□△]$/.test(x))return x;const i=document.createElement('i');i.className='sm';i.textContent=x;return i;}));

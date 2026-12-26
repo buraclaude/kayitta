@@ -1,0 +1,32 @@
+// Ekip aklı: kapı dibinde pusu, yandan sarma, vurulanı sipere çekme
+import * as THREE from 'three';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),R=(a,b)=>a+(b-a)*Math.random(),pick=a=>a[Math.random()*a.length|0];
+const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
+export class Taktik{
+  constructor(sq){this.sq=sq;this.t=.5;this.T=null;this.L=[];this.i=0;}
+  sifir(){this.T=null;this.L=[];this.i=0;this.t=R(.3,.8);}
+  tehdit(){return this.sq.list.filter(e=>!e.dead&&!e.teslim&&!e.rehin);}
+  // oyuncunun gördüğü hücreler; her karede birkaçı yenilenir
+  tehlike(pl){const W=this.sq.W;if(!this.T||this.T.length!==W.nx*W.nz)this.T=new Uint8Array(W.nx*W.nz);if(this.i>=this.L.length){const p=pl.pos;this.L=W.free.filter(k=>((k%W.nx)+(k/W.nx|0))%2===0&&Math.hypot(W.min[0]+(k%W.nx+.5)*W.cs-p.x,W.min[1]+((k/W.nx|0)+.5)*W.cs-p.z)<13);this.i=0;}
+    const e=pl.eye(),q=V();for(let n=0;n<36&&this.i<this.L.length;n++){const k=this.L[this.i++];W.center(k,q).setY(1.2);const v=W.los(e,q)?1:0;this.T[k]=v;if(this.T[k+1]!==undefined)this.T[k+1]=v;}}
+  kacin(){const T=this.T;return T?k=>T[k]?3.2:0:null;}
+  up(dt,pl){const sq=this.sq,g=sq.game;if(!g.on||pl.dead)return;const L=this.tehdit(),S=L.filter(e=>e.state==='savas');if(S.length)this.tehlike(pl);if((this.t-=dt)>0)return;this.t=.4;const dif=g.dif;
+    if(S.length>=2&&L.filter(e=>e.kanat).length<[0,1,2][dif]&&Math.random()<.45){const o=S.find(e=>e.see)||S[0],c=S.filter(e=>e!==o&&!e.see&&!e.kanat&&!e.cek&&e.rel<=0&&e.pos.distanceTo(pl.pos)<18);if(c.length)this.sar(pick(c),o,pl);}
+    if(g.mode!=='hayatta'&&L.filter(e=>e.pusu).length<[0,1,2][dif]){const c=L.filter(e=>e.state==='ara'&&!e.pusu&&!e.cek&&(e.post||!e.path)&&e.pos.distanceTo(pl.pos)<12&&!sq.W.los(e.eye(),pl.eye()));if(c.length&&Math.random()<.5)this.pusu(pick(c),pl.pos);}
+    for(const e of L){const u=e.pusu;if(!u||!u.v||u.sicak)continue;const D=u.D;if(D.don>.04&&D.iten===pl||Math.hypot(pl.pos.x-D.c.x,pl.pos.z-D.c.z)<1.7&&pl.speed>2.4){u.sicak=true;e.det=Math.max(e.det,.35);if(!D.metal&&Math.abs(D.a)<.6&&Math.random()<[0,.28,.5][dif]){u.at=3+Math.random()*4|0;e.fireT=R(.25,.7);}}}}
+  // kapının iki yanından biri: içeri giren onu ancak eşiği geçince görür
+  yanlar(D,s){const W=this.sq.W,r=[];for(const y of [1,-1])for(const u of [.62,.95,1.3]){const p=D.c.clone().setY(0).addScaledVector(D.n,s*u).addScaledVector(D.t,y*(D.w/2+.55));const k=W.cell(p.x,p.z);if(!W.reach[k])continue;const a=V(p.x,1.2,p.z);if(!W.los(a,D.c.clone().setY(1.2).addScaledVector(D.n,s*.35),true)||W.los(a,D.c.clone().setY(1.2).addScaledVector(D.n,-s*1.6),true))continue;r.push(p);break;}return r;}
+  pusu(e,hedef,hemen=false){const W=this.sq.W,K=W.K;if(!K)return false;let best=null,bs=1e9;for(const D of K.D){if(this.sq.list.some(o=>o!==e&&o.pusu&&o.pusu.D===D))continue;const s=K.taraf(D,e.pos);if(K.taraf(D,hedef)===s)continue;const d=Math.hypot(e.pos.x-D.c.x,e.pos.z-D.c.z);if(d>7)continue;for(const p of this.yanlar(D,s)){if(this.sq.list.some(o=>o!==e&&!o.dead&&o.pos.distanceTo(p)<.7))continue;const sk=p.distanceTo(e.pos);if(sk<bs){bs=sk;best={D,p,s};}}}
+    if(!best)return false;const yol=hemen?null:W.path(e.pos,best.p);if(!hemen&&(!yol||yol.reduce((a,q,i)=>a+q.distanceTo(i?yol[i-1]:e.pos),0)>9))return false;
+    e.pusu={D:best.D,p:best.p,b:best.D.c.clone().setY(0).addScaledVector(best.D.n,best.s*.15),t:hemen?1e9:R(22,48),v:hemen,c:Math.random()<.45?1:0,at:0};e.state='ara';e.post=true;e.wait=0;e.chk=0;e.kanat=null;if(hemen){e.pos.copy(best.p);e.path=null;}else{e.path=yol;e.pi=0;e.spd=1.7;}return true;}
+  // baştan kapı dibinde bekleyenler
+  yerlestir(n){const W=this.sq.W,pl=this.sq.game.pl.pos,D=W.K?W.K.D.slice().sort(()=>Math.random()-.5):[];let k=0;for(const d of D){if(k>=n)break;if(Math.hypot(d.c.x-pl.x,d.c.z-pl.z)<7)continue;const a=W.path(pl,d.c.clone().addScaledVector(d.n,.9)),b=W.path(pl,d.c.clone().addScaledVector(d.n,-.9)),u=q=>q?q.reduce((s,p,i)=>s+p.distanceTo(i?q[i-1]:pl),0):1e9;const s=u(a)>u(b)?1:-1;const y=this.yanlar(d,s);if(!y.length)continue;const e=this.tehdit().filter(o=>!o.pusu&&!o.nobet).sort((p,q)=>p.pos.distanceTo(d.c)-q.pos.distanceTo(d.c))[0];if(!e)break;const p=pick(y);if(this.sq.list.some(o=>o!==e&&o.pos.distanceTo(p)<1))continue;const es=e.pos.clone();e.pos.copy(p);if(this.pusu(e,d.c.clone().addScaledVector(d.n,-s*2),true))k++;else e.pos.copy(es);}return k;}
+  sar(e,o,pl){const W=this.sq.W,P=pl.pos,a0=Math.atan2(o.pos.x-P.x,o.pos.z-P.z),C=[];for(let i=0;i<70;i++){const k=pick(W.free),p=W.center(k),d=p.distanceTo(P);if(d<2.6||d>10||this.T&&this.T[k])continue;const a=Math.abs(wrap(Math.atan2(p.x-P.x,p.z-P.z)-a0));if(a<1.15)continue;C.push([d*.5+p.distanceTo(e.pos)*.45-a*1.6,p]);}
+    C.sort((x,y)=>x[0]-y[0]);for(const [,p] of C.slice(0,2)){const y=W.path(e.pos,p,this.kacin());if(!y)continue;let l=0,g=0,b=e.pos;for(const q of y){l+=q.distanceTo(b);b=q;if(this.T&&this.T[W.cell(q.x,q.z)])g++;}if(l>26||g>y.length*.5)continue;e.path=y;e.pi=0;e.spd=2.75;e.kanat={t:0};e.dec=2;e.duck=false;o.baski=R(2.5,4.5);if(Math.random()<.7)this.sq.game.audio.play('squelch',{p:e.P.chest.clone(),g:.55,rv:.3,ref:1.4});return true;}return false;}
+  // biri vuruldu: yakındaki arkadaşı onu görüşten çıkarmayı dener
+  dustu(o){const sq=this.sq,g=sq.game,W=sq.W,pl=g.pl;if(pl.dead||o.rehin||o.teslim||sq.list.some(e=>e.cek)||Math.random()>.62)return;const b=o.pos;const c=this.tehdit().filter(e=>e!==o&&!e.pusu&&!e.kanat&&!(e.tesB>0)&&e.rel<=0&&e.pos.distanceTo(b)<8.5&&e.pos.distanceTo(b)>.4).sort((x,y)=>x.pos.distanceTo(b)-y.pos.distanceTo(b))[0];if(!c)return;const y=W.path(c.pos,b);if(!y||y.reduce((a,q,i)=>a+q.distanceTo(i?y[i-1]:c.pos),0)>12)return;
+    const e=pl.eye();let best=null;const A=[];for(let i=0;i<90;i++){const a=R(0,6.283),r=R(1.6,6),k=W.cell(b.x+Math.cos(a)*r,b.z+Math.sin(a)*r);if(!W.reach[k]||W.cost[k]>.7)continue;const p=W.center(k);if(W.los(e,V(p.x,.35,p.z))||W.los(e,V(p.x,1.1,p.z)))continue;const s=p.distanceTo(b)+(p.distanceTo(pl.pos)<b.distanceTo(pl.pos)?2:0);A.push([s,p]);}A.sort((x,y)=>x[0]-y[0]);
+    // beden arkadan gelir: yolun sondan bir metre öncesi de görünmemeli
+    for(const [,p] of A.slice(0,14)){const q=W.path(b,p);if(!q)continue;let k=1.15,i=q.length-1,u=p;while(i>=0&&k>0){const o2=i?q[i-1]:b,l=u.distanceTo(o2);if(l>=k){u=u.clone().lerp(o2,k/l);k=0;}else{k-=l;u=o2;i--;}}if(W.los(e,V(u.x,.3,u.z)))continue;best=p;break;}best??=A[0]&&A[0][1];if(!best)return;
+    c.cek={o,h:best,faz:-1,t:0,b:R(.5,1.3),iz:0};}
+}

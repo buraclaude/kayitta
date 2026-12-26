@@ -4,11 +4,14 @@ Gövde kamerasından görülen, tarayıcıda oynanan gerçekçi 3D nişancı oyu
 
 **Oyna:** https://kayitta.vercel.app
 
-- Üç harita: Sanatoryum, Otopark −2 ve Blok 9
-- Dört silah, iki oyun modu, üç zorluk
-- Sert yüzeyden seken, ince duvarı delen mermiler; fener, lazer ve flaş bombası
-- Aralanan, kapanan ve tekmelenen kapılar; oda ışığı kapıya göre değişir
-- Klavye ve fare, dokunmatik ekran, Xbox ve PlayStation kolu
+- Dört harita: Sanatoryum, Otopark −2, Blok 9 ve Söğütdere metro istasyonu
+- Beş görev: bölgeyi temizle, bombayı bul, delil topla, aranan kişiyi canlı yakala, hayatta kal
+- Günlük görev: o gün herkese aynı harita, aynı düşmanlar ve paylaşılabilen bir puan kartı
+- Kapı ardında pusu kuran, yandan dolanan, vurulan arkadaşını sipere çeken düşmanlar
+- İndirilebilen şalter, gece görüşü, kapının altından bakan ince kamera
+- Sert yüzeyden seken, ince duvarı delen mermiler; aralanan, kapanan ve tekmelenen kapılar
+- Son saniyeleri video olarak kaydetme
+- Klavye ve fare, dokunmatik ekran, Xbox ve PlayStation kolu; Türkçe ve İngilizce
 
 Bilgisayarda denemek için klasörde bir yerel sunucu aç: `python3 -m http.server`
 
