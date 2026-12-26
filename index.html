@@ -57,17 +57,34 @@ window.DIL=(()=>{const EN={"Kayıtta: gövde kamerası oyunu":"Kayıtta: a body 
 "Ultra":"Ultra",
 "Fare hassasiyeti":"Mouse sensitivity",
 "Bakış hassasiyeti":"Look sensitivity",
+"Jiroskop":"Gyroscope",
+"Jiroskop hassasiyeti":"Gyroscope sensitivity",
+"Kapalı":"Off",
+"Nişan alırken":"While aiming",
+"Her zaman":"Always",
+"Nişan yardımı":"Aim assist",
+"Jiro":"Gyro",
+"Açık. Nişan alınca telefonu çevirerek bak.":"On. Aim, then turn your phone to look.",
+"Açık. Telefonu çevirerek bak.":"On. Turn your phone to look.",
+"Hareket izni verilmedi. Sayfayı kapatıp yeniden açınca tekrar sorulur.":"Motion access was denied. Close the page and open it again to be asked once more.",
+"Bu telefonda ya da tarayıcıda jiroskop okunamadı.":"No gyroscope could be read on this phone or browser.",
+"Telefonu çevirerek bak":"Turn the phone to look",
+"Sol üstteki Jiro":"Gyro, top left",
+"Sol üstteki Jiro düğmesi: telefonu çevirerek nişan al.":"Gyro button, top left: aim by turning your phone.",
 "Ses":"Volume",
 "Yüzleri mozaikle":"Pixelate faces",
 "Kamera bozulması ve gren":"Camera glitches and grain",
 "Şarjör bitince kendiliğinden doldur":"Reload automatically when empty",
 "Tamam":"Done",
-"Model kaynakları ve lisanslar":"Model credits and licenses",
+"Model ve ses kaynakları, lisanslar":"Model and sound credits, licenses",
 "Eşya, araç ve tabanca modelleri":"Props, vehicles and the pistol are by",
 ", AK ve M4 modelleri":", the AK and M4 are by",
 "(Classic Weapons Pack), pompalı":"(Classic Weapons Pack) and the shotgun is by",
 "(Guns & Explosives) tarafından CC0 ile paylaşıldı. İnsan modelleri":"(Guns & Explosives), all shared under CC0. The people come from the",
 "kütüphanesinden, MIT lisansıyla. Modeller oyun için küçültüldü ve düzenlendi.":"library, under the MIT license. The models were reduced and edited for the game.",
+"Ses kayıtları OpenGameArt üzerinden CC0 ile paylaşıldı. Silahlar:":"The sound recordings were shared under CC0 through OpenGameArt. Guns:",
+"(Still North Media: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney). Diğerleri:":"(Still North Media: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney). Others:",
+"ve tek tek kayıt paylaşan başka kişiler. Kayıtlar oyun için kesildi ve düzenlendi.":"and other people who shared single recordings. The recordings were cut and edited for the game.",
 "Yürü":"Move",
 "Koş":"Sprint",
 "Bak":"Look",
@@ -365,8 +382,8 @@ html.kol,html.kol *{cursor:none!important}html.kol :is(button,input,summary):foc
 #touch button{position:absolute;pointer-events:auto;width:62px;height:62px;border-radius:50%;background:rgba(20,21,19,.42);border:1px solid rgba(241,237,227,.4);font-size:14px;font-weight:600;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch button.hot,#touch button:active{background:rgba(241,237,227,.35)}
 #touch #bag.hot{background:rgba(241,237,227,.94);color:#14130f;text-shadow:none}
-#touch [data-k=fire]{right:calc(26px + var(--sr));bottom:calc(78px + var(--sb));width:88px;height:88px}#touch [data-k=ads]{right:calc(128px + var(--sr));bottom:calc(30px + var(--sb));width:66px;height:66px}#touch [data-k=reload]{right:calc(128px + var(--sr));bottom:calc(110px + var(--sb));width:62px;height:62px}#touch [data-k=crouch]{right:calc(26px + var(--sr));bottom:calc(8px + var(--sb));width:62px;height:62px}#touch [data-k=light]{right:calc(26px + var(--sr));bottom:calc(176px + var(--sb));width:62px;height:62px}#touch [data-k=next]{right:calc(100px + var(--sr));bottom:calc(184px + var(--sb));width:62px;height:62px}#touch [data-k=nade]{right:calc(208px + var(--sr));bottom:calc(14px + var(--sb));width:62px;height:62px}#touch [data-k=night]{display:none;right:calc(174px + var(--sr));bottom:calc(184px + var(--sb));width:62px;height:62px}#touch.karanlik [data-k=night]{display:block}#touch [data-k=shout]{right:calc(208px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px}#touch [data-k=door],#touch [data-k=kick]{display:none;right:calc(288px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px;font-size:13px;background:rgba(241,237,227,.94);color:#14130f;text-shadow:none}#touch [data-k=kick]{bottom:calc(14px + var(--sb))}#touch.kapi [data-k=door],#touch.kapi [data-k=kick]{display:block}#touch.acik [data-k=kick]{display:none}#touch [data-k=peek]{display:none;right:calc(288px + var(--sr));bottom:calc(170px + var(--sb));width:66px;height:66px;font-size:13px;background:rgba(241,237,227,.94);color:#14130f}#touch.kapali [data-k=peek],#touch.kam [data-k=peek]{display:block}#touch.kam button:not([data-k=peek],[data-k=pause]){opacity:.25}#touch [data-k=pause]{left:calc(16px + var(--sl));top:calc(14px + var(--st));width:50px;height:50px}
-#joy{position:absolute;left:calc(34px + var(--sl));bottom:calc(36px + var(--sb));width:128px;height:128px;border-radius:50%;border:1px solid rgba(241,237,227,.3)}#joy i{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(241,237,227,.35)}
+#touch [data-k=fire]{right:calc(26px + var(--sr));bottom:calc(78px + var(--sb));width:88px;height:88px}#touch [data-k=ads]{right:calc(128px + var(--sr));bottom:calc(30px + var(--sb));width:66px;height:66px}#touch [data-k=reload]{right:calc(128px + var(--sr));bottom:calc(110px + var(--sb));width:62px;height:62px}#touch [data-k=crouch]{right:calc(26px + var(--sr));bottom:calc(8px + var(--sb));width:62px;height:62px}#touch [data-k=light]{right:calc(26px + var(--sr));bottom:calc(176px + var(--sb));width:62px;height:62px}#touch [data-k=next]{right:calc(100px + var(--sr));bottom:calc(184px + var(--sb));width:62px;height:62px}#touch [data-k=nade]{right:calc(208px + var(--sr));bottom:calc(14px + var(--sb));width:62px;height:62px}#touch [data-k=night]{display:none;right:calc(174px + var(--sr));bottom:calc(184px + var(--sb));width:62px;height:62px}#touch.karanlik [data-k=night]{display:block}#touch [data-k=shout]{right:calc(208px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px}#touch [data-k=door],#touch [data-k=kick]{display:none;right:calc(288px + var(--sr));bottom:calc(92px + var(--sb));width:66px;height:66px;font-size:13px;background:rgba(241,237,227,.94);color:#14130f;text-shadow:none}#touch [data-k=kick]{bottom:calc(14px + var(--sb))}#touch.kapi [data-k=door],#touch.kapi [data-k=kick]{display:block}#touch.acik [data-k=kick]{display:none}#touch [data-k=peek]{display:none;right:calc(288px + var(--sr));bottom:calc(170px + var(--sb));width:66px;height:66px;font-size:13px;background:rgba(241,237,227,.94);color:#14130f}#touch.kapali [data-k=peek],#touch.kam [data-k=peek]{display:block}#touch.kam button:not([data-k=peek],[data-k=pause]){opacity:.25}#touch [data-k=pause],#touch [data-k=jiro]{left:calc(16px + var(--sl));top:calc(14px + var(--st));width:50px;height:50px}#touch [data-k=jiro]{left:calc(76px + var(--sl))}#touch [data-k=jiro].hot{background:rgba(241,237,227,.94);color:#14130f;text-shadow:none}#jn:empty{display:none}#jn{padding:0 0 10px;color:var(--rec)}
+#joy{position:absolute;left:calc(34px + var(--sl));bottom:calc(36px + var(--sb));width:128px;height:128px;border-radius:50%;border:1px solid rgba(241,237,227,.3)}#joy i{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(241,237,227,.35)}#joy b{position:absolute;left:0;right:0;top:-26px;text-align:center;font-size:14px;font-weight:600;opacity:.5;text-shadow:0 1px 4px #000}#touch.ilk #joy b{opacity:0}#touch.ilk #joy.kos b,#joy.kos b{opacity:1}#joy.kos{border-color:rgba(241,237,227,.9)}
 #touch span{position:absolute;top:46%;font-size:19px;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .4s}#touch.ilk span{opacity:1}#touch.ilk span.tamam{opacity:0}#ip1{left:calc(34px + var(--sl))}#ip2{left:52%}
 /* telefon: dik tutulsa da oyun yatay çizilir; ekran döndürme kilidi ve uygulama içi tarayıcılar için */
 html.dok,html.dok body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -387,7 +404,7 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js">
-<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/gfx.js"><link rel="modulepreload" href="js/shaders.js"><link rel="modulepreload" href="js/textures.js"><link rel="modulepreload" href="js/maps.js"><link rel="modulepreload" href="js/maps2.js"><link rel="modulepreload" href="js/maps3.js"><link rel="modulepreload" href="js/kapi.js"><link rel="modulepreload" href="js/nesne.js"><link rel="modulepreload" href="js/karanlik.js"><link rel="modulepreload" href="js/taktik.js"><link rel="modulepreload" href="js/gorev.js"><link rel="modulepreload" href="js/levha.js"><link rel="modulepreload" href="js/geo.js"><link rel="modulepreload" href="js/props.js"><link rel="modulepreload" href="js/bakeload.js"><link rel="modulepreload" href="js/models.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/enemies.js"><link rel="modulepreload" href="js/rig.js"><link rel="modulepreload" href="js/grips.js"><link rel="modulepreload" href="js/weapons.js"><link rel="modulepreload" href="js/arms.js"><link rel="modulepreload" href="js/kol.js"><link rel="modulepreload" href="js/klip.js"><link rel="modulepreload" href="js/gunluk.js"><link rel="modulepreload" href="js/game.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/fx.js"><link rel="modulepreload" href="js/player.js">
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/gfx.js"><link rel="modulepreload" href="js/shaders.js"><link rel="modulepreload" href="js/textures.js"><link rel="modulepreload" href="js/maps.js"><link rel="modulepreload" href="js/maps2.js"><link rel="modulepreload" href="js/maps3.js"><link rel="modulepreload" href="js/kapi.js"><link rel="modulepreload" href="js/nesne.js"><link rel="modulepreload" href="js/karanlik.js"><link rel="modulepreload" href="js/taktik.js"><link rel="modulepreload" href="js/gorev.js"><link rel="modulepreload" href="js/levha.js"><link rel="modulepreload" href="js/geo.js"><link rel="modulepreload" href="js/props.js"><link rel="modulepreload" href="js/bakeload.js"><link rel="modulepreload" href="js/models.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/enemies.js"><link rel="modulepreload" href="js/rig.js"><link rel="modulepreload" href="js/grips.js"><link rel="modulepreload" href="js/weapons.js"><link rel="modulepreload" href="js/arms.js"><link rel="modulepreload" href="js/kol.js"><link rel="modulepreload" href="js/dokunma.js"><link rel="modulepreload" href="js/klip.js"><link rel="modulepreload" href="js/gunluk.js"><link rel="modulepreload" href="js/game.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/fx.js"><link rel="modulepreload" href="js/player.js">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -402,8 +419,8 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
 <div id="is"><kbd>V</kbd><span id="ist">Kelepçele</span></div>
 <div id="isb"><i id="isi"></i></div>
 <div id="ks"><kbd>Boşluk</kbd><span id="ks1">Arala</span><kbd class="tk">X</kbd><span class="tk">Tekmele</span><kbd class="tb">T</kbd><span class="tb">Altından bak</span></div>
-<div id="touch"><div id="joy"><i></i></div>
-<button data-k="fire">Ateş</button><button data-k="ads">Nişan</button><button data-k="reload">Doldur</button><button data-k="crouch">Çömel</button><button data-k="light">Fener</button><button data-k="next">Silah</button><button data-k="nade">Flaş</button><button data-k="shout" id="bag">Bağır</button><button data-k="door" id="kb1">Arala</button><button data-k="kick">Tekmele</button><button data-k="peek">Altı</button><button data-k="night">Gece</button><button data-k="pause">Dur</button><span id="ip1">Sürükle: yürü</span><span id="ip2">Sürükle: bak</span></div>
+<div id="touch"><div id="joy"><i></i><b>Koş</b></div>
+<button data-k="fire">Ateş</button><button data-k="ads">Nişan</button><button data-k="reload">Doldur</button><button data-k="crouch">Çömel</button><button data-k="light">Fener</button><button data-k="next">Silah</button><button data-k="nade">Flaş</button><button data-k="shout" id="bag">Bağır</button><button data-k="door" id="kb1">Arala</button><button data-k="kick">Tekmele</button><button data-k="peek">Altı</button><button data-k="night">Gece</button><button data-k="pause">Dur</button><button data-k="jiro">Jiro</button><span id="ip1">Sürükle: yürü</span><span id="ip2">Sürükle: bak</span></div>
 
 <section id="load" class="scr"><h1>Kayıtta</h1><div id="bar"><i></i></div><p id="ltx">Kamera açılıyor</p></section>
 
@@ -423,16 +440,19 @@ html.yanli body{position:fixed;left:0;top:0;width:var(--yw);height:var(--yh);tra
   <div class="row"><span>Dil</span><div class="seg" id="dil2"></div></div>
   <div class="row"><span>Görüntü kalitesi</span><div class="seg" id="q"></div></div>
   <label class="row"><span id="snt">Fare hassasiyeti</span><input type="range" id="sens" min="0.2" max="3" step="0.05"></label>
+  <div class="row dk" hidden><span>Jiroskop</span><div class="seg" id="jiro"></div></div>
+  <label class="row" id="jhr" hidden><span>Jiroskop hassasiyeti</span><input type="range" id="jh" min="0.25" max="3" step="0.05"></label>
+  <p id="jn" role="status"></p>
   <label class="row kl" hidden><span>Kol hassasiyeti</span><input type="range" id="khas" min="0.3" max="2.5" step="0.05"></label>
   <label class="row"><span>Ses</span><input type="range" id="vol" min="0" max="1" step="0.02"></label>
   <label class="row"><span>Yüzleri mozaikle</span><input type="checkbox" id="mos"></label>
   <label class="row"><span>Kamera bozulması ve gren</span><input type="checkbox" id="gr"></label>
   <label class="row"><span>Şarjör bitince kendiliğinden doldur</span><input type="checkbox" id="ar"></label>
   <label class="row"><span>Son 15 saniyeyi video olarak hazırla</span><input type="checkbox" id="klip"></label>
-  <label class="row kl" hidden><span>Kolda nişan yardımı</span><input type="checkbox" id="yar"></label>
+  <label class="row" id="yars" hidden><span>Kolda nişan yardımı</span><input type="checkbox" id="yar"></label>
   <label class="row kl" hidden><span>Kol titreşimi</span><input type="checkbox" id="tit"></label>
   <label class="row kl" hidden><span>Kolda dikey bakışı ters çevir</span><input type="checkbox" id="ters"></label>
-</div><div id="keys"></div></div><details id="lic"><summary>Model kaynakları ve lisanslar</summary><p>Eşya, araç ve tabanca modelleri <b>Poly Haven</b>, AK ve M4 modelleri <b>Stein Games</b> (Classic Weapons Pack), pompalı <b>3dmodelscc0</b> (Guns &amp; Explosives) tarafından CC0 ile paylaşıldı. İnsan modelleri <b>Microsoft Rocketbox</b> kütüphanesinden, MIT lisansıyla. Modeller oyun için küçültüldü ve düzenlendi.</p><pre lang="en">Microsoft Rocketbox
+</div><div id="keys"></div></div><details id="lic"><summary>Model ve ses kaynakları, lisanslar</summary><p>Eşya, araç ve tabanca modelleri <b>Poly Haven</b>, AK ve M4 modelleri <b>Stein Games</b> (Classic Weapons Pack), pompalı <b>3dmodelscc0</b> (Guns &amp; Explosives) tarafından CC0 ile paylaşıldı. İnsan modelleri <b>Microsoft Rocketbox</b> kütüphanesinden, MIT lisansıyla. Modeller oyun için küçültüldü ve düzenlendi.</p><p>Ses kayıtları OpenGameArt üzerinden CC0 ile paylaşıldı. Silahlar: <b>The Free Firearm Sound Library</b> (Still North Media: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney). Diğerleri: <b>Fantozzi, rubberduck, StarNinjas</b> ve tek tek kayıt paylaşan başka kişiler. Kayıtlar oyun için kesildi ve düzenlendi.</p><pre lang="en">Microsoft Rocketbox
 MIT License
 
 Copyright (c) 2020 Microsoft

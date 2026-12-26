@@ -22,7 +22,7 @@ export class Player{
   fire(){const D=this.D,a=this.a,g=this.game,vm=this.vm;if(vm.rl){if(D.pump&&a.n>0)this.wantR=false;return;}if(a.n<=0){g.audio.play('dry',{g:.7,rv:.15});this.fireT=.25;if(this.game.autoR&&(D.pump?a.res:a.mags.length))this.reload();return;}
     a.n--;g.ui.titre(...(D.pellets?[1,.8,190,.9]:D.snd==='ak'?[.6,.8,80,.7]:D.snd==='m4'?[.42,.7,70,.55]:[.5,.7,90,.6]));this.fireT=60/D.rpm;this.hot=1;const m=vm.world(D.muzzle),d=vm.dir();const e=this.eye();const back=m.clone().sub(e);const bl=back.length();back.multiplyScalar(1/bl);const w=g.W.cast(e,back,bl);const o=w?w.p.clone().addScaledVector(back,-.05):m;
     g.playerShot(o,d,D,m);vm.kick(Math.random);if(D.pump){vm.pumpT=-.35;}
-    const k=D.kick,ac=vm.aim*.25;const cr=1-this.crouch*.25;this.aP+=k.climb*(1-ac)*cr*R(.8,1.25);this.aY+=k.side*R(-1,1)*cr;this.recP+=k.climb*.55;this.kickCam(k.cam*1.35*cr,R(-.5,.5)*k.cam,R(-1,1)*k.cam*1.3);
+    const k=D.kick,ac=vm.aim*.25;const cr=(1-this.crouch*.25)*(this.siki?.72:1);this.aP+=k.climb*(1-ac)*cr*R(.8,1.25);this.aY+=k.side*R(-1,1)*cr;this.recP+=k.climb*.55;this.kickCam(k.cam*1.35*cr,R(-.5,.5)*k.cam,R(-1,1)*k.cam*1.3);
     if(!D.pump){const p=vm.world(D.eject),q=vm.cur.G.getWorldQuaternion(new THREE.Quaternion());g.fx.eject(p,V(R(1.6,2.8),R(1.0,2.0),R(-.2,.9)).applyQuaternion(q).add(this.vel),false,0);}
     g.audio.shot(D.snd);}
   update(dt,inp){const G=this.G,g=this.game,c=G.cam,W=g.W,vm=this.vm,D=this.D;this.t+=dt;const st=G.state;
@@ -33,7 +33,7 @@ export class Player{
     // bakış
     const ads=this.ads=inp.ads&&!vm.rl&&!this.sprint&&this.sw<=0;this.sw-=dt;const z=1-.42*vm.aim;this.aY-=inp.mx*z;this.aP=cl(this.aP-inp.my*z,-1.32,1.32);inp.mx=inp.my=0;
     if(this.recP>0&&this.fireT<-.02){const k=this.recP*(1-Math.exp(-dt*5));this.recP-=k;this.aP-=k*.8;}
-    const kf=ads?17:8.5,mxd=ads?.045:.185;let dy=this.aY-this.cY,dp=this.aP-this.cP;this.cY+=dy*(1-Math.exp(-dt*kf));this.cP+=dp*(1-Math.exp(-dt*kf));dy=this.aY-this.cY;dp=this.aP-this.cP;if(Math.abs(dy)>mxd)this.cY=this.aY-Math.sign(dy)*mxd;if(Math.abs(dp)>mxd*.7)this.cP=this.aP-Math.sign(dp)*mxd*.7;
+    const kf=this.siki?(ads?22:17):ads?17:8.5,mxd=this.siki?(ads?.035:.07):ads?.045:.185;let dy=this.aY-this.cY,dp=this.aP-this.cP;this.cY+=dy*(1-Math.exp(-dt*kf));this.cP+=dp*(1-Math.exp(-dt*kf));dy=this.aY-this.cY;dp=this.aP-this.cP;if(Math.abs(dy)>mxd)this.cY=this.aY-Math.sign(dy)*mxd;if(Math.abs(dp)>mxd*.7)this.cP=this.aP-Math.sign(dp)*mxd*.7;
     // hareket
     let ix=inp.x,iz=inp.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}this.sprint=inp.sprint&&iz>.3&&!inp.ads&&this.stam>.04&&!vm.rl&&this.fireT<-.15;if(this.sprint&&this.crT)this.crT=inp.crouchT=false;this.crT=inp.crouch||!!g.km;
     this.stam=cl(this.stam+dt*(this.sprint?-.095:il>.1?.07:.14),0,1);const cr=this.crouch;const sp=(this.sprint?4.7:ads?1.45:2.35)*(1-cr*.45)*(vm.rl?.82:1);const s=Math.sin(this.cY),o=Math.cos(this.cY);const wx=(ix*o-iz*s)*sp,wz=(-ix*s-iz*o)*sp;const k=1-Math.exp(-dt*(il>.05?9:12));this.vel.x+=(wx-this.vel.x)*k;this.vel.z+=(wz-this.vel.z)*k;

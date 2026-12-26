@@ -1,4 +1,4 @@
-# Model kaynakları ve lisanslar
+# Model ve ses kaynakları, lisanslar
 
 - Eşya, araç ve tabanca modelleri: Poly Haven (CC0)
 - KR-47 ve M-15 modelleri: Stein Games, Classic Weapons Pack (CC0)
@@ -6,6 +6,18 @@
 - İnsan ve kol modelleri: Microsoft Rocketbox (MIT)
 
 Modeller oyun için küçültüldü ve düzenlendi.
+
+## Ses kayıtları (hepsi CC0, OpenGameArt üzerinden)
+
+- Silah atışları: The Free Firearm Sound Library, Still North Media (Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney)
+- Adımlar: Fantozzi's Footsteps
+- Çarpma, metal, ahşap ve cam sesleri: 100 CC0 SFX ile 100 CC0 metal and wood SFX, rubberduck
+- Şarjör, sürgü ve pompa sesleri: Gun reload sounds, Gun Reload Sound Effects, Shotgun Reload Sound effects, 2 Gun Reloads (StarNinjas)
+- Kapılar: 4 Door Closes (StarNinjas), Creaky Door Hinge Spooky
+- İnsan sesleri: 15 vocal male strain/hurt/pain/jump sounds, Breathing Tired
+- Metal parçalar: Metal Interactions
+
+Kayıtlar oyun için kesildi, üst üste bindirildi ve tek dosyada toplandı (`assets/sesler.m4a`). Ortam uğultusu, bağırış ve cihaz sesleri kodla üretilir.
 
 ```
 Microsoft Rocketbox

@@ -11,8 +11,9 @@ Gövde kamerasından görülen, tarayıcıda oynanan gerçekçi 3D nişancı oyu
 - İndirilebilen şalter, gece görüşü, kapının altından bakan ince kamera
 - Sert yüzeyden seken, ince duvarı delen mermiler; aralanan, kapanan ve tekmelenen kapılar
 - Son saniyeleri video olarak kaydetme
-- Klavye ve fare, dokunmatik ekran, Xbox ve PlayStation kolu; Türkçe ve İngilizce
+- Gerçek silah kayıtları, uzaklığa göre değişen atış sesi ve her haritanın kendi yankısı
+- Klavye ve fare, Xbox ve PlayStation kolu; telefonda dokunmatik ekran, jiroskop ve nişan yardımı; Türkçe ve İngilizce
 
 Bilgisayarda denemek için klasörde bir yerel sunucu aç: `python3 -m http.server`
 
-Modellerin kaynakları ve lisansları: [LISANSLAR.md](LISANSLAR.md)
+Modellerin ve seslerin kaynakları, lisansları: [LISANSLAR.md](LISANSLAR.md)
